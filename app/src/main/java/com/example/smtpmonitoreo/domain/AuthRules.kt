@@ -20,4 +20,10 @@ object AuthRules {
             "La contraseña debe tener al menos $MIN_PASSWORD_LENGTH caracteres."
         else -> null
     }
+    /** Para la recuperación de contraseña: solo se necesita un correo válido. */
+    fun validateEmail(email: String): String? = when {
+        email.isBlank() -> "Ingresa tu correo electrónico."
+        !emailPattern.matches(email.trim()) -> "Correo electrónico inválido."
+        else -> null
+    }
 }

@@ -72,6 +72,12 @@ class AuthRepositoryImpl(
             publish(account)
             account
         }
+    // ---------- Recuperación de contraseña ----------
+
+    override suspend fun sendPasswordReset(email: String): Result<Unit> = attempt {
+        auth.sendPasswordResetEmail(email.trim()).await()
+        Unit
+    }
 
     override suspend fun logout() {
         auth.signOut()

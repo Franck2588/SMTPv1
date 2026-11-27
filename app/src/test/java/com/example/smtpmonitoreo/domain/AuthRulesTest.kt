@@ -32,4 +32,10 @@ class AuthRulesTest {
             AuthRules.validateRegistration("Ana", "ana@smtp.bo", "12345")
         )
     }
+    @Test
+    fun recuperacion_exige_un_correo_valido() {
+        assertEquals("Ingresa tu correo electrónico.", AuthRules.validateEmail(" "))
+        assertEquals("Correo electrónico inválido.", AuthRules.validateEmail("ana@"))
+        assertNull(AuthRules.validateEmail(" ana@smtp.bo "))
+    }
 }

@@ -1,3 +1,4 @@
+
 package com.example.smtpmonitoreo.ui.auth
 
 import androidx.compose.animation.AnimatedVisibility
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.smtpmonitoreo.BuildConfig
 import com.example.smtpmonitoreo.data.model.UserRole
+import com.example.smtpmonitoreo.ui.components.NoticeBanner
 import com.example.smtpmonitoreo.ui.theme.*
 
 @Composable
@@ -128,25 +130,42 @@ fun AuthScreen(viewModel: AuthViewModel) {
                     modifier = Modifier.padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(DarkSurfaceVariant)
-                            .padding(4.dp)
-                    ) {
-                        TabButton(
-                            text = "Iniciar Sesión",
-                            selected = !uiState.isRegisterMode,
-                            modifier = Modifier.weight(1f),
-                            onClick = { if (uiState.isRegisterMode) viewModel.toggleMode() }
+                    if (uiState.isResetMode) {
+                        Text(
+                            text = "RECUPERAR CONTRASEÑA",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = CyberCyan,
+                            letterSpacing = 1.sp
                         )
-                        TabButton(
-                            text = "Registrarse",
-                            selected = uiState.isRegisterMode,
-                            modifier = Modifier.weight(1f),
-                            onClick = { if (!uiState.isRegisterMode) viewModel.toggleMode() }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.",
+                            fontSize = 12.sp,
+                            color = TextSecondary,
+                            textAlign = TextAlign.Center
                         )
+                    } else {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(DarkSurfaceVariant)
+                                .padding(4.dp)
+                        ) {
+                            TabButton(
+                                text = "Iniciar Sesión",
+                                selected = !uiState.isRegisterMode,
+                                modifier = Modifier.weight(1f),
+                                onClick = { if (uiState.isRegisterMode) viewModel.toggleMode() }
+                            )
+                            TabButton(
+                                text = "Registrarse",
+                                selected = uiState.isRegisterMode,
+                                modifier = Modifier.weight(1f),
+                                onClick = { if (!uiState.isRegisterMode) viewModel.toggleMode() }
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(20.dp))
@@ -171,18 +190,28 @@ fun AuthScreen(viewModel: AuthViewModel) {
                         keyboardType = KeyboardType.Email
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    if (!uiState.isResetMode) {
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                    FuturisticTextField(
-                        value = uiState.password,
-                        onValueChange = viewModel::onPasswordChanged,
-                        label = "Contraseña",
-                        leadingIcon = Icons.Default.Lock,
-                        keyboardType = KeyboardType.Password,
-                        isPassword = true,
-                        passwordVisible = passwordVisible,
-                        onPasswordToggle = { passwordVisible = !passwordVisible }
-                    )
+                        FuturisticTextField(
+                            value = uiState.password,
+                            onValueChange = viewModel::onPasswordChanged,
+                            label = "Contraseña",
+                            leadingIcon = Icons.Default.Lock,
+                            keyboardType = KeyboardType.Password,
+                            isPassword = true,
+                            passwordVisible = passwordVisible,
+                            onPasswordToggle = { passwordVisible = !passwordVisible }
+                        )
+                    }
+
+                    if (!uiState.isRegisterMode && !uiState.isResetMode) {
+                        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                            TextButton(onClick = viewModel::openReset) {
+                                Text("¿Olvidaste tu contraseña?", fontSize = 12.sp, color = CyberCyan)
+                            }
+                        }
+                    }
 
                     if (uiState.isRegisterMode) {
                         Spacer(modifier = Modifier.height(10.dp))
@@ -214,6 +243,11 @@ fun AuthScreen(viewModel: AuthViewModel) {
                         }
                     }
 
+                    uiState.infoMessage?.let { msg ->
+                        Spacer(modifier = Modifier.height(14.dp))
+                        NoticeBanner(text = msg, color = CyberEmerald)
+                    }
+
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Button(
@@ -240,13 +274,24 @@ fun AuthScreen(viewModel: AuthViewModel) {
                                 )
                             } else {
                                 Text(
-                                    text = if (uiState.isRegisterMode) "CREAR CUENTA EN EL SMTP" else "ACCEDER AL SISTEMA",
+                                    text = when {
+                                        uiState.isResetMode -> "ENVIAR ENLACE DE RECUPERACIÓN"
+                                        uiState.isRegisterMode -> "CREAR CUENTA EN EL SMTP"
+                                        else -> "ACCEDER AL SISTEMA"
+                                    },
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp,
                                     color = DarkBackground,
                                     letterSpacing = 1.sp
                                 )
                             }
+                        }
+                    }
+
+                    if (uiState.isResetMode) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        TextButton(onClick = viewModel::closeReset) {
+                            Text("Volver a iniciar sesión", fontSize = 12.sp, color = TextSecondary)
                         }
                     }
                 }
@@ -275,7 +320,7 @@ fun AuthScreen(viewModel: AuthViewModel) {
                             role = role,
                             icon = roleIcon(role),
                             modifier = Modifier.weight(1f),
-                            onClick = { viewModel.prefillDemoAccount(role)  }
+                            onClick = { viewModel.prefillDemoAccount(role) }
                         )
                     }
                 }

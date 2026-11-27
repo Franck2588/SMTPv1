@@ -19,8 +19,10 @@ data class AuthUiState(
     val password: String = "",
     val fullName: String = "",
     val isRegisterMode: Boolean = false,
+    val isResetMode: Boolean = false,
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val infoMessage: String? = null
 )
 
 class AuthViewModel(
@@ -43,11 +45,30 @@ class AuthViewModel(
         _uiState.update { it.copy(fullName = name, errorMessage = null) }
 
     fun toggleMode() =
-        _uiState.update { it.copy(isRegisterMode = !it.isRegisterMode, errorMessage = null) }
+        _uiState.update {
+            it.copy(
+                isRegisterMode = !it.isRegisterMode,
+                isResetMode = false,
+                errorMessage = null,
+                infoMessage = null
+            )
+        }
 
+    fun openReset() =
+        _uiState.update {
+            it.copy(isResetMode = true, isRegisterMode = false, password = "", errorMessage = null, infoMessage = null)
+        }
+
+    fun closeReset() =
+        _uiState.update { it.copy(isResetMode = false, errorMessage = null, infoMessage = null) }
     fun submit() {
         val s = _uiState.value
         if (s.isLoading) return
+
+        if (s.isResetMode) {
+            submitReset(s.email)
+            return
+        }
 
         val validationError = if (s.isRegisterMode) {
             AuthRules.validateRegistration(s.fullName, s.email, s.password)
@@ -80,6 +101,33 @@ class AuthViewModel(
         viewModelScope.launch { repository.logout() }
     }
 
+    private fun submitReset(email: String) {
+        val validationError = AuthRules.validateEmail(email)
+        if (validationError != null) {
+            _uiState.update { it.copy(errorMessage = validationError) }
+            return
+        }
+
+        _uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
+        viewModelScope.launch {
+            repository.sendPasswordReset(email)
+                .onSuccess {
+                    monitor.trackEvent("password_reset_requested")
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            infoMessage = "Si el correo está registrado, te enviamos un enlace para " +
+                                    "crear una contraseña nueva. Revisa también la carpeta de spam."
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    _uiState.update {
+                        it.copy(isLoading = false, errorMessage = e.localizedMessage ?: "No se pudo enviar el correo.")
+                    }
+                }
+        }
+    }
     private fun finish(result: Result<*>, event: String) {
         result
             .onSuccess {
