@@ -31,7 +31,7 @@ class DemoSeeder(private val db: FirebaseFirestore) {
             val now = System.currentTimeMillis()
             val batch = db.batch()
 
-            routes().forEach { (id, route) ->
+            DemoRoutes.all.forEach { (id, route) ->
                 batch.set(db.collection("routes").document(id), route.toMap())
             }
             units(now).forEach { unit ->
@@ -49,38 +49,7 @@ class DemoSeeder(private val db: FirebaseFirestore) {
         }
     }
 
-    private fun routes(): List<Pair<String, RouteModel>> = listOf(
-        "route_102" to RouteModel(
-            lineNumber = "102",
-            name = "Línea 102: Ceja El Alto - Pérez Velasco - Sopocachi",
-            origin = "Ceja El Alto",
-            destination = "Sopocachi",
-            tariffBs = 2.50,
-            colorHex = "#00F0FF",
-            waypoints = listOf(cejaElAlto, perezVelasco, pradoLaPaz, sanPedro),
-            stops = listOf("Ceja El Alto", "Pérez Velasco", "El Obelisco", "Plaza Estudiante", "San Pedro")
-        ),
-        "route_231" to RouteModel(
-            lineNumber = "231",
-            name = "Línea 231: Periférica - Pérez Velasco - Miraflores",
-            origin = "Periférica",
-            destination = "Miraflores",
-            tariffBs = 2.00,
-            colorHex = "#00FF9D",
-            waypoints = listOf(perezVelasco, pradoLaPaz, miraflores),
-            stops = listOf("Periférica", "Pérez Velasco", "Plaza Murillo", "Hospital del Niño", "Miraflores")
-        ),
-        "route_trufi45" to RouteModel(
-            lineNumber = "Trufi 45",
-            name = "Trufi 45: Calacoto - San Pedro - Pérez Velasco",
-            origin = "Calacoto",
-            destination = "Pérez Velasco",
-            tariffBs = 3.50,
-            colorHex = "#B056FF",
-            waypoints = listOf(calacoto, miraflores, pradoLaPaz, perezVelasco),
-            stops = listOf("Calacoto Calle 8", "San Miguel", "Plaza Isabel La Católica", "Pérez Velasco")
-        )
-    )
+
 
     private fun units(now: Long): List<TransportUnit> = listOf(
         TransportUnit(
@@ -100,7 +69,26 @@ class DemoSeeder(private val db: FirebaseFirestore) {
             vehicleType = "Trufi", latitude = miraflores.first, longitude = miraflores.second,
             heading = 45f, speedKmh = 40f, driverName = "Gonzalo Flores",
             isTransmitting = false, lastUpdated = now
+        ),
+        TransportUnit(
+            plate = "5732-BCD", lineNumber = "305", syndicate = "Sindicato Corredor Sur",
+            vehicleType = "Minibús", latitude = -16.5043, longitude = -68.1303,
+            heading = 135f, speedKmh = 30f, driverName = "Marcelo Quispe",
+            isTransmitting = false, lastUpdated = now
+        ),
+        TransportUnit(
+            plate = "6410-NTR", lineNumber = "240", syndicate = "Sindicato Miraflores Sur",
+            vehicleType = "Micro", latitude = -16.5115, longitude = -68.1283,
+            heading = 90f, speedKmh = 26f, driverName = "René Choque",
+            isTransmitting = false, lastUpdated = now
+        ),
+        TransportUnit(
+            plate = "7258-WJV", lineNumber = "321", syndicate = "Sindicato Ceja Libertad",
+            vehicleType = "Minibús", latitude = -16.4957, longitude = -68.1336,
+            heading = 270f, speedKmh = 28f, driverName = "Walter Apaza",
+            isTransmitting = false, lastUpdated = now
         )
+
     )
 
     private fun incidents(now: Long): List<IncidentReport> = listOf(

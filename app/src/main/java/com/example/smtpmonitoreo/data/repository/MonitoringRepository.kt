@@ -23,4 +23,8 @@ interface MonitoringRepository {
     suspend fun updateInfractionStatus(infractionId: String, newStatus: InfractionStatus): Result<Unit>
     suspend fun addRoute(route: RouteModel): Result<Unit>
     suspend fun addUnit(unit: TransportUnit): Result<Unit>
+    suspend fun updateRoute(route: RouteModel): Result<Unit>
+    suspend fun deleteRoute(routeId: String): Result<Unit>
+    suspend fun updateUnitDetails(unit: TransportUnit): Result<Unit>
+    suspend fun deleteUnit(plate: String): Result<Unit>
 }

@@ -27,10 +27,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.example.smtpmonitoreo.BuildConfig
 import com.example.smtpmonitoreo.domain.AppMonitor
+import com.example.smtpmonitoreo.data.model.RouteModel
+import com.example.smtpmonitoreo.domain.RouteDraft
+import com.example.smtpmonitoreo.domain.RouteEditing
+import com.example.smtpmonitoreo.domain.UnitDraft
+import com.example.smtpmonitoreo.domain.UnitEditing
+import com.example.smtpmonitoreo.domain.Validation
 
 private const val MAX_VISIBLE_LOGS = 50
 
-enum class AdminTab { CUENTAS, SISTEMA }
+enum class AdminTab { CUENTAS, CATALOGO, SISTEMA }
+
 
 data class AdminUiState(
     val tab: AdminTab = AdminTab.CUENTAS,
@@ -42,10 +49,20 @@ data class AdminUiState(
     val health: SystemHealth = SystemHealth(),
     val currentEmail: String? = null,
     val unitPlates: List<String> = emptyList(),
+    val routes: List<RouteModel> = emptyList(),
+    val units: List<TransportUnit> = emptyList(),
 
     // Cuentas (RF-50, RF-51)
     val search: String = "",
-
+    // Rutas y unidades (editar / eliminar)
+    val editingRoute: RouteModel? = null,
+    val routeDraft: RouteDraft = RouteDraft(),
+    val routeError: String? = null,
+    val deletingRoute: RouteModel? = null,
+    val editingUnit: TransportUnit? = null,
+    val unitDraft: UnitDraft = UnitDraft(),
+    val unitError: String? = null,
+    val deletingUnit: TransportUnit? = null,
     // Sistema y logs
     val logFilter: LogLevel? = null
 ) {
@@ -97,10 +114,14 @@ class AdminViewModel(
                     logs = snap.logs,
                     currentEmail = snap.currentEmail,
                     unitPlates = snap.units.map { it.plate }.sorted(),
+                    units = snap.units,
                     health = HealthCalculator.compute(snap.users, snap.units, snap.incidents, snap.logs)
                 )
             }
         }.launchIn(viewModelScope)
+        monitoring.routesFlow
+            .onEach { routes -> _state.update { it.copy(routes = routes) } }
+            .launchIn(viewModelScope)
     }
 
     // ---------- Navegación ----------
@@ -174,6 +195,114 @@ class AdminViewModel(
                 }
                 .onFailure { e ->
                     showNotice(e.localizedMessage ?: "No se pudo asignar la unidad.", isError = true)
+                }
+        }
+    }
+
+    // ---------- Rutas: editar y eliminar ----------
+
+    fun startEditRoute(route: RouteModel) = _state.update {
+        it.copy(editingRoute = route, routeDraft = RouteEditing.draftOf(route), routeError = null, notice = null)
+    }
+
+    fun onRouteDraftChanged(draft: RouteDraft) =
+        _state.update { it.copy(routeDraft = draft, routeError = null) }
+
+    fun cancelEditRoute() =
+        _state.update { it.copy(editingRoute = null, routeError = null) }
+
+    fun saveRoute() {
+        val s = _state.value
+        val original = s.editingRoute ?: return
+        when (val result = RouteEditing.validate(s.routeDraft, original, s.routes, s.units)) {
+            is Validation.Error -> _state.update { it.copy(routeError = result.message) }
+            is Validation.Ok -> viewModelScope.launch {
+                monitoring.updateRoute(result.value)
+                    .onSuccess {
+                        audit("modificó la ruta ${original.lineNumber}")
+                        _state.update { it.copy(editingRoute = null, routeError = null) }
+                        showNotice("Ruta ${result.value.lineNumber} actualizada.")
+                    }
+                    .onFailure { e ->
+                        _state.update { it.copy(routeError = e.localizedMessage ?: "No se pudo guardar la ruta.") }
+                    }
+            }
+        }
+    }
+
+    fun askDeleteRoute(route: RouteModel) {
+        val error = RouteEditing.deletionError(route, _state.value.units)
+        if (error != null) showNotice(error, isError = true)
+        else _state.update { it.copy(deletingRoute = route, notice = null) }
+    }
+
+    fun dismissDeleteRoute() = _state.update { it.copy(deletingRoute = null) }
+
+    fun confirmDeleteRoute() {
+        val route = _state.value.deletingRoute ?: return
+        _state.update { it.copy(deletingRoute = null) }
+        viewModelScope.launch {
+            monitoring.deleteRoute(route.id)
+                .onSuccess {
+                    audit("eliminó la ruta ${route.lineNumber} (${route.origin} → ${route.destination})")
+                    showNotice("Ruta ${route.lineNumber} eliminada.")
+                }
+                .onFailure { e ->
+                    showNotice(e.localizedMessage ?: "No se pudo eliminar la ruta.", isError = true)
+                }
+        }
+    }
+
+    // ---------- Unidades: editar y eliminar ----------
+
+    fun startEditUnit(unit: TransportUnit) = _state.update {
+        it.copy(editingUnit = unit, unitDraft = UnitEditing.draftOf(unit), unitError = null, notice = null)
+    }
+
+    fun onUnitDraftChanged(draft: UnitDraft) =
+        _state.update { it.copy(unitDraft = draft, unitError = null) }
+
+    fun cancelEditUnit() =
+        _state.update { it.copy(editingUnit = null, unitError = null) }
+
+    fun saveUnit() {
+        val s = _state.value
+        val original = s.editingUnit ?: return
+        when (val result = UnitEditing.validate(s.unitDraft, original, s.routes)) {
+            is Validation.Error -> _state.update { it.copy(unitError = result.message) }
+            is Validation.Ok -> viewModelScope.launch {
+                monitoring.updateUnitDetails(result.value)
+                    .onSuccess {
+                        audit("modificó la unidad ${original.plate}")
+                        _state.update { it.copy(editingUnit = null, unitError = null) }
+                        showNotice("Unidad ${original.plate} actualizada.")
+                    }
+                    .onFailure { e ->
+                        _state.update { it.copy(unitError = e.localizedMessage ?: "No se pudo guardar la unidad.") }
+                    }
+            }
+        }
+    }
+
+    fun askDeleteUnit(unit: TransportUnit) {
+        val error = UnitEditing.deletionError(unit, _state.value.users)
+        if (error != null) showNotice(error, isError = true)
+        else _state.update { it.copy(deletingUnit = unit, notice = null) }
+    }
+
+    fun dismissDeleteUnit() = _state.update { it.copy(deletingUnit = null) }
+
+    fun confirmDeleteUnit() {
+        val unit = _state.value.deletingUnit ?: return
+        _state.update { it.copy(deletingUnit = null) }
+        viewModelScope.launch {
+            monitoring.deleteUnit(unit.plate)
+                .onSuccess {
+                    audit("eliminó la unidad ${unit.plate} (línea ${unit.lineNumber})")
+                    showNotice("Unidad ${unit.plate} eliminada.")
+                }
+                .onFailure { e ->
+                    showNotice(e.localizedMessage ?: "No se pudo eliminar la unidad.", isError = true)
                 }
         }
     }

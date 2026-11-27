@@ -6,6 +6,7 @@ object LaPazPlaces {
         "Ceja El Alto" to (-16.5100 to -68.1600),
         "Plaza Murillo" to (-16.4957 to -68.1336),
         "San Pedro" to (-16.5005 to -68.1390),
+        "Monoblock UMSA" to (-16.5043 to -68.1303),
         "Sopocachi" to (-16.5115 to -68.1283),
         "Miraflores" to (-16.5040 to -68.1220),
         "Calacoto" to (-16.5400 to -68.0880)

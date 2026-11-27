@@ -157,6 +157,38 @@ class MonitoringRepositoryImpl(
         ref.set(unit.toMap()).awaitOrQueue()
         Unit
     }
+    // ---------- Edición y baja de rutas y unidades (administrador) ----------
+
+    override suspend fun updateRoute(route: RouteModel): Result<Unit> = resultOf {
+        // update (no set): si otro admin ya la borró, falla en vez de recrearla
+        routesRef.document(route.id).update(route.toMap()).awaitOrQueue()
+        Unit
+    }
+
+    override suspend fun deleteRoute(routeId: String): Result<Unit> = resultOf {
+        routesRef.document(routeId).delete().awaitOrQueue()
+        Unit
+    }
+
+    /** Solo los datos editables: no toca posición ni estado, que los escribe el GPS del chofer. */
+    override suspend fun updateUnitDetails(unit: TransportUnit): Result<Unit> = resultOf {
+        unitsRef.document(unit.plate)
+            .update(
+                mapOf(
+                    "lineNumber" to unit.lineNumber,
+                    "syndicate" to unit.syndicate,
+                    "vehicleType" to unit.vehicleType,
+                    "driverName" to unit.driverName
+                )
+            )
+            .awaitOrQueue()
+        Unit
+    }
+
+    override suspend fun deleteUnit(plate: String): Result<Unit> = resultOf {
+        unitsRef.document(plate).delete().awaitOrQueue()
+        Unit
+    }
 
     private companion object {
         const val EXISTS_CHECK_TIMEOUT_MS = 4_000L

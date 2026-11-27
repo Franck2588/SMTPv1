@@ -24,13 +24,16 @@ class RoutePathsViewModel(
     /** ID de la ruta → puntos del trazado por calles. */
     val paths: StateFlow<Map<String, List<Pair<Double, Double>>>> = _paths.asStateFlow()
 
-    private val requested = mutableSetOf<String>()
+    /** ID de la ruta → firma de sus waypoints: si cambian, se vuelve a trazar. */
+    private val requested = mutableMapOf<String, Int>()
 
     fun ensurePaths(routes: List<RouteModel>) {
         routes
             .filter { it.id.isNotBlank() && it.waypoints.size >= 2 }
             .forEach { route ->
-                if (!requested.add(route.id)) return@forEach
+                val signature = route.waypoints.hashCode()
+                if (requested[route.id] == signature) return@forEach
+                requested[route.id] = signature
                 viewModelScope.launch {
                     val path = routing.roadPath(route.waypoints)
                     if (path == null && network.isOnlineNow()) {

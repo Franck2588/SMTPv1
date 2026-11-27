@@ -40,9 +40,20 @@ import com.example.smtpmonitoreo.ui.components.StatusPill
 import com.example.smtpmonitoreo.ui.theme.*
 import org.koin.compose.viewmodel.koinViewModel
 import com.example.smtpmonitoreo.ui.components.DropdownSelector
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.filled.EditRoad
+import androidx.compose.ui.graphics.vector.ImageVector
 
 
 private const val NO_UNIT = "Sin unidad"
+
+private data class AdminTabSpec(val tab: AdminTab, val label: String, val icon: ImageVector)
+
+private val adminTabs = listOf(
+    AdminTabSpec(AdminTab.CUENTAS, "Cuentas y Roles", Icons.Default.People),
+    AdminTabSpec(AdminTab.CATALOGO, "Rutas y Unidades", Icons.Default.EditRoad),
+    AdminTabSpec(AdminTab.SISTEMA, "Sistema y Logs", Icons.Default.Storage)
+)
 @Composable
 fun AdminDashboard(
     user: UserAccount,
@@ -72,24 +83,19 @@ fun AdminDashboard(
                 .padding(horizontal = 20.dp, vertical = 10.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(DarkSurfaceVariant)
+                .horizontalScroll(rememberScrollState())
                 .padding(4.dp)
         ) {
-            SegmentedTabItem(
-                text = "Cuentas y Roles",
-                icon = Icons.Default.People,
-                selected = state.tab == AdminTab.CUENTAS,
-                accentColor = RoleAdminColor,
-                modifier = Modifier.weight(1f),
-                onClick = { viewModel.onTabSelected(AdminTab.CUENTAS) }
-            )
-            SegmentedTabItem(
-                text = "Sistema y Logs",
-                icon = Icons.Default.Storage,
-                selected = state.tab == AdminTab.SISTEMA,
-                accentColor = RoleAdminColor,
-                modifier = Modifier.weight(1f),
-                onClick = { viewModel.onTabSelected(AdminTab.SISTEMA) }
-            )
+            adminTabs.forEach { spec ->
+                SegmentedTabItem(
+                    text = spec.label,
+                    icon = spec.icon,
+                    selected = state.tab == spec.tab,
+                    accentColor = RoleAdminColor,
+                    horizontalPadding = 14.dp,
+                    onClick = { viewModel.onTabSelected(spec.tab) }
+                )
+            }
         }
 
         Column(
@@ -115,6 +121,7 @@ fun AdminDashboard(
                     onToggleStatus = viewModel::toggleStatus,
                     onAssignVehicle = viewModel::assignVehicle
                 )
+                AdminTab.CATALOGO -> CatalogoTab(state = state, viewModel = viewModel)
 
                 AdminTab.SISTEMA -> SistemaTab(
                     state = state,
