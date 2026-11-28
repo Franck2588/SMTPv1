@@ -9,9 +9,30 @@ data class AccountDraft(
     val email: String = "",
     val role: UserRole = UserRole.PASAJERO
 )
+data class ProfileDraft(
+    val fullName: String = "",
+    val phone: String = ""
+)
 
 object UserAdminRules {
     private val emailPattern = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+    private val phonePattern = Regex("^\\+?\\d{7,12}$")
+    private const val MAX_NAME_LENGTH = 60
+
+    /** El teléfono es opcional; si se escribe, acepta espacios y guiones y se guarda compacto. */
+    fun validateProfile(draft: ProfileDraft): Validation<ProfileDraft> {
+        val name = draft.fullName.trim()
+        val phone = draft.phone.trim().replace(" ", "").replace("-", "")
+
+        if (name.isEmpty()) return Validation.Error("Ingresa el nombre completo.")
+        if (name.length > MAX_NAME_LENGTH) {
+            return Validation.Error("El nombre no puede pasar de $MAX_NAME_LENGTH caracteres.")
+        }
+        if (phone.isNotEmpty() && !phonePattern.matches(phone)) {
+            return Validation.Error("Teléfono inválido. Usa solo números (ej: 71234567).")
+        }
+        return Validation.Ok(ProfileDraft(fullName = name, phone = phone))
+    }
 
     fun validateNewAccount(draft: AccountDraft, existing: List<UserAccount>): Validation<UserAccount> {
         val name = draft.fullName.trim()

@@ -33,6 +33,7 @@ import com.example.smtpmonitoreo.domain.RouteEditing
 import com.example.smtpmonitoreo.domain.UnitDraft
 import com.example.smtpmonitoreo.domain.UnitEditing
 import com.example.smtpmonitoreo.domain.Validation
+import com.example.smtpmonitoreo.domain.ProfileDraft
 
 private const val MAX_VISIBLE_LOGS = 50
 
@@ -54,6 +55,9 @@ data class AdminUiState(
 
     // Cuentas (RF-50, RF-51)
     val search: String = "",
+    val editingUserUid: String? = null,
+    val profileDraft: ProfileDraft = ProfileDraft(),
+    val profileError: String? = null,
     // Rutas y unidades (editar / eliminar)
     val editingRoute: RouteModel? = null,
     val routeDraft: RouteDraft = RouteDraft(),
@@ -196,6 +200,59 @@ class AdminViewModel(
                 .onFailure { e ->
                     showNotice(e.localizedMessage ?: "No se pudo asignar la unidad.", isError = true)
                 }
+        }
+    }
+    // ---------- Editar datos de la cuenta (nombre y teléfono) ----------
+
+    fun startEditProfile(account: UserAccount) = _state.update {
+        it.copy(
+            editingUserUid = account.uid,
+            profileDraft = ProfileDraft(account.fullName, account.phone),
+            profileError = null,
+            notice = null
+        )
+    }
+
+    fun onProfileDraftChanged(draft: ProfileDraft) =
+        _state.update { it.copy(profileDraft = draft, profileError = null) }
+
+    fun cancelEditProfile() =
+        _state.update { it.copy(editingUserUid = null, profileError = null) }
+
+    fun saveProfile() {
+        val s = _state.value
+        val target = s.users.firstOrNull { it.uid == s.editingUserUid } ?: return
+
+        when (val result = UserAdminRules.validateProfile(s.profileDraft)) {
+            is Validation.Error -> _state.update { it.copy(profileError = result.message) }
+            is Validation.Ok -> {
+                val data = result.value
+                val changed = buildList {
+                    if (data.fullName != target.fullName) add("nombre")
+                    if (data.phone != target.phone) add("teléfono")
+                }
+                if (changed.isEmpty()) {
+                    cancelEditProfile()
+                    return
+                }
+
+                viewModelScope.launch {
+                    admin.updateUserProfile(target.uid, data.fullName, data.phone)
+                        .onSuccess {
+                            // Auditoría: qué campos cambiaron, nunca el valor (el teléfono es dato personal)
+                            audit("modificó ${changed.joinToString(" y ")} de ${target.email}")
+                            // Si el admin se edita a sí mismo, se refresca su barra superior
+                            if (target.email.equals(s.currentEmail, ignoreCase = true)) auth.refreshProfile()
+                            _state.update { it.copy(editingUserUid = null, profileError = null) }
+                            showNotice("Datos de ${data.fullName} actualizados.")
+                        }
+                        .onFailure { e ->
+                            _state.update {
+                                it.copy(profileError = e.localizedMessage ?: "No se pudieron guardar los datos.")
+                            }
+                        }
+                }
+            }
         }
     }
 

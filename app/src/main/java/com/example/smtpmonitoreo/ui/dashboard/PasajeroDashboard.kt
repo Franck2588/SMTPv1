@@ -31,13 +31,16 @@ import com.example.smtpmonitoreo.domain.LaPazPlaces
 import com.example.smtpmonitoreo.ui.components.DashboardTopBar
 import com.example.smtpmonitoreo.ui.components.DropdownSelector
 import com.example.smtpmonitoreo.ui.components.ConnectionBanner
-import com.example.smtpmonitoreo.ui.components.SegmentedTabItem
 import com.example.smtpmonitoreo.ui.components.SmtpMapView
 import com.example.smtpmonitoreo.ui.theme.*
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.toArgb
 import com.example.smtpmonitoreo.ui.components.MapPin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import com.example.smtpmonitoreo.ui.components.LinePlate
+import com.example.smtpmonitoreo.ui.components.routeColor
 
 @Composable
 fun PasajeroDashboard(
@@ -58,49 +61,13 @@ fun PasajeroDashboard(
             onLogout = onLogout
         )
 
-        // Banner de Conectividad (RNF-18) — se hace real en el bloque de conectividad
+        // Banner de Conectividad (RNF-18)
         ConnectionBanner()
 
-        Row(
+        Box(
             modifier = Modifier
+                .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 10.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(DarkSurfaceVariant)
-                .padding(4.dp)
-        ) {
-            SegmentedTabItem(
-                text = "Mapa en Vivo",
-                icon = Icons.Default.Map,
-                selected = state.tab == PasajeroTab.MAPA,
-                accentColor = CyberCyan,
-                modifier = Modifier.weight(1f),
-                onClick = { viewModel.onTabSelected(PasajeroTab.MAPA) }
-            )
-            SegmentedTabItem(
-                text = "Buscar Ruta",
-                icon = Icons.Default.Search,
-                selected = state.tab == PasajeroTab.RUTAS,
-                accentColor = CyberCyan,
-                modifier = Modifier.weight(1f),
-                onClick = { viewModel.onTabSelected(PasajeroTab.RUTAS) }
-            )
-            SegmentedTabItem(
-                text = "Reportar",
-                icon = Icons.Default.ReportProblem,
-                selected = state.tab == PasajeroTab.REPORTAR,
-                accentColor = CyberCyan,
-                modifier = Modifier.weight(1f),
-                onClick = { viewModel.onTabSelected(PasajeroTab.REPORTAR) }
-            )
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 10.dp)
         ) {
             when (state.tab) {
                 PasajeroTab.MAPA -> MapaTab(
@@ -109,22 +76,83 @@ fun PasajeroDashboard(
                     onReportUnit = viewModel::reportSelectedUnit
                 )
 
-                PasajeroTab.RUTAS -> RutasTab(
-                    state = state,
-                    onOriginSelected = viewModel::onOriginSelected,
-                    onDestinationSelected = viewModel::onDestinationSelected,
-                    onSearch = viewModel::searchRoute
-                )
+                PasajeroTab.RUTAS -> ScrollContent {
+                    RutasTab(
+                        state = state,
+                        onOriginSelected = viewModel::onOriginSelected,
+                        onDestinationSelected = viewModel::onDestinationSelected,
+                        onSearch = viewModel::searchRoute
+                    )
+                }
 
-                PasajeroTab.REPORTAR -> ReportarTab(
-                    state = state,
-                    onCategorySelected = viewModel::onCategorySelected,
-                    onPlateChanged = viewModel::onPlateChanged,
-                    onDescriptionChanged = viewModel::onDescriptionChanged,
-                    onSubmit = viewModel::submitReport
+                PasajeroTab.REPORTAR -> ScrollContent {
+                    ReportarTab(
+                        state = state,
+                        onCategorySelected = viewModel::onCategorySelected,
+                        onPlateChanged = viewModel::onPlateChanged,
+                        onDescriptionChanged = viewModel::onDescriptionChanged,
+                        onSubmit = viewModel::submitReport
+                    )
+                }
+            }
+        }
+
+        PasajeroBottomBar(
+            selected = state.tab,
+            onSelect = viewModel::onTabSelected
+        )
+    }
+}
+
+/** Contenido con scroll para las pestañas que no son el mapa. */
+@Composable
+private fun ScrollContent(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        content()
+        Spacer(modifier = Modifier.height(24.dp))
+    }
+}
+
+private data class PasajeroTabSpec(val tab: PasajeroTab, val label: String, val icon: ImageVector)
+
+private val pasajeroTabs = listOf(
+    PasajeroTabSpec(PasajeroTab.MAPA, "Mapa en vivo", Icons.Default.Map),
+    PasajeroTabSpec(PasajeroTab.RUTAS, "Buscar ruta", Icons.Default.Search),
+    PasajeroTabSpec(PasajeroTab.REPORTAR, "Reportar", Icons.Default.ReportProblem)
+)
+
+/** Navegación principal abajo, al alcance del pulgar. El acento es el del rol Pasajero. */
+@Composable
+private fun PasajeroBottomBar(
+    selected: PasajeroTab,
+    onSelect: (PasajeroTab) -> Unit
+) {
+    Column {
+        HorizontalDivider(color = CyberBorder)
+        NavigationBar(
+            containerColor = DarkSurface,
+            tonalElevation = 0.dp
+        ) {
+            pasajeroTabs.forEach { spec ->
+                NavigationBarItem(
+                    selected = selected == spec.tab,
+                    onClick = { onSelect(spec.tab) },
+                    icon = { Icon(imageVector = spec.icon, contentDescription = null) },
+                    label = { Text(text = spec.label, fontSize = 12.sp, maxLines = 1) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = RolePasajeroColor,
+                        selectedTextColor = RolePasajeroColor,
+                        indicatorColor = RolePasajeroColor.copy(alpha = 0.16f),
+                        unselectedIconColor = TextSecondary,
+                        unselectedTextColor = TextSecondary
+                    )
                 )
             }
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
@@ -138,35 +166,53 @@ private fun MapaTab(
     onUnitSelected: (TransportUnit) -> Unit,
     onReportUnit: () -> Unit
 ) {
-    SectionLabel("MONITOREO EN TIEMPO REAL · LA PAZ", CyberCyan)
-    Spacer(modifier = Modifier.height(10.dp))
-
-    SmtpMapView(
-        units = state.units,
-        routes = state.routes,
-        selectedUnit = state.selectedUnit,
-        onUnitSelected = onUnitSelected,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(260.dp)
-    )
-
-    Spacer(modifier = Modifier.height(16.dp))
-
     val unit = state.selectedUnit
-    if (unit == null) {
-        Text(
-            text = "No hay unidades transmitiendo en este momento.",
-            fontSize = 12.sp,
-            color = TextSecondary
+    // Color de la placa: el de la ruta oficial de esa línea (si existe)
+    val lineColor = unit
+        ?.let { u -> state.routes.firstOrNull { it.lineNumber == u.lineNumber }?.colorHex }
+        ?.let { routeColor(it) }
+        ?: SignalPrimary
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        SmtpMapView(
+            units = state.units,
+            routes = state.routes,
+            selectedUnit = state.selectedUnit,
+            onUnitSelected = onUnitSelected,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp)
         )
-    } else {
-        UnitCard(
-            unit = unit,
-            etaMinutes = state.etaMinutes,
-            stopName = state.origin,
-            onReport = onReportUnit
-        )
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = 20.dp, vertical = 20.dp)
+        ) {
+            if (unit == null) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = DarkSurface,
+                    border = BorderStroke(1.dp, CyberBorder)
+                ) {
+                    Text(
+                        text = "No hay unidades transmitiendo en este momento.",
+                        fontSize = 13.sp,
+                        color = TextSecondary,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            } else {
+                UnitCard(
+                    unit = unit,
+                    etaMinutes = state.etaMinutes,
+                    stopName = state.origin,
+                    onReport = onReportUnit,
+                    lineColor = lineColor
+                )
+            }
+        }
     }
 }
 
@@ -175,119 +221,88 @@ private fun UnitCard(
     unit: TransportUnit,
     etaMinutes: Int?,
     stopName: String,
-    onReport: () -> Unit
+    onReport: () -> Unit,
+    lineColor: Color = SignalPrimary
 ) {
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, CyberCyan.copy(alpha = 0.5f), RoundedCornerShape(18.dp)),
-        shape = RoundedCornerShape(18.dp),
-        color = DarkSurface
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = DarkSurface,
+        border = BorderStroke(1.dp, CyberBorder)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
+            // Identidad de la unidad: placa de línea + matrícula
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LinePlate(line = unit.lineNumber, color = lineColor)
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = unit.plate,
+                        fontFamily = SmtpNumeric,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = "${unit.vehicleType} · ${unit.syndicate}",
+                        fontSize = 12.sp,
+                        color = TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // ETA hacia tu parada (el origen elegido en "Buscar ruta") — RF-14
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(CyberCyan.copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.DirectionsBus,
-                            contentDescription = "Unidad",
-                            tint = CyberCyan,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = "LÍNEA ${unit.lineNumber} | ${unit.plate}",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
-                        )
-                        Text(
-                            text = "${unit.vehicleType} · ${unit.syndicate}",
-                            fontSize = 11.sp,
-                            color = TextSecondary
-                        )
-                    }
-                }
-
+                Text(
+                    text = "Llega a $stopName",
+                    fontSize = 14.sp,
+                    color = TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
                 Spacer(modifier = Modifier.width(8.dp))
-
-                // ETA hacia tu parada (el origen elegido en "Buscar Ruta") — RF-14
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = CyberCyan.copy(alpha = 0.15f),
-                    border = BorderStroke(1.dp, CyberCyan)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "ETA · ${stopName.uppercase()}",
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = CyberCyan,
-                            maxLines = 1
-                        )
-                        Text(
-                            text = etaMinutes?.let { "$it min" } ?: "—",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = TextPrimary
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = CyberBorder)
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
                 Text(
-                    text = "Chofer: ${unit.driverName}",
-                    fontSize = 12.sp,
-                    color = TextSecondary
-                )
-                Text(
-                    text = "Velocidad: ${unit.speedKmh.toInt()} km/h",
-                    fontSize = 12.sp,
+                    text = etaMinutes?.let { "$it min" } ?: "—",
+                    fontFamily = SmtpNumeric,
                     fontWeight = FontWeight.Bold,
-                    color = CyberEmerald
+                    fontSize = 28.sp,
+                    color = TextPrimary
                 )
             }
 
-            TextButton(onClick = onReport) {
+            Text(
+                text = "Chofer: ${unit.driverName} · ${unit.speedKmh.toInt()} km/h",
+                fontSize = 12.sp,
+                color = TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            TextButton(
+                onClick = onReport,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
                 Icon(
                     imageVector = Icons.Default.ReportProblem,
                     contentDescription = null,
-                    tint = CyberRose,
-                    modifier = Modifier.size(16.dp)
+                    tint = StatusDanger,
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Reportar esta unidad", color = CyberRose, fontSize = 12.sp)
+                Text("Reportar esta unidad", color = StatusDanger, fontSize = 13.sp)
             }
         }
     }
 }
-
 // ------------------------------------------------------------------
 // TAB 2: BÚSQUEDA DE RUTAS POR ORIGEN Y DESTINO (RF-13)
 // ------------------------------------------------------------------

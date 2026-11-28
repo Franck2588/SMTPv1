@@ -56,6 +56,10 @@ class AdminRepositoryImpl(
         usersRef.document(uid).update("assignedVehicleId", plate ?: FieldValue.delete()).awaitOrQueue()
         Unit
     }
+    override suspend fun updateUserProfile(uid: String, fullName: String, phone: String): Result<Unit> = resultOf {
+        usersRef.document(uid).update(mapOf("fullName" to fullName, "phone" to phone)).awaitOrQueue()
+        Unit
+    }
 
     override suspend fun appendLog(level: LogLevel, source: String, message: String) {
         try {

@@ -43,6 +43,7 @@ import com.example.smtpmonitoreo.ui.components.DropdownSelector
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.filled.EditRoad
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.smtpmonitoreo.domain.ProfileDraft
 
 
 private const val NO_UNIT = "Sin unidad"
@@ -119,7 +120,11 @@ fun AdminDashboard(
                     onSearchChanged = viewModel::onSearchChanged,
                     onChangeRole = viewModel::changeRole,
                     onToggleStatus = viewModel::toggleStatus,
-                    onAssignVehicle = viewModel::assignVehicle
+                    onAssignVehicle = viewModel::assignVehicle,
+                    onStartEditProfile = viewModel::startEditProfile,
+                    onProfileDraftChanged = viewModel::onProfileDraftChanged,
+                    onCancelEditProfile = viewModel::cancelEditProfile,
+                    onSaveProfile = viewModel::saveProfile
                 )
                 AdminTab.CATALOGO -> CatalogoTab(state = state, viewModel = viewModel)
 
@@ -147,7 +152,11 @@ private fun CuentasTab(
     onSearchChanged: (String) -> Unit,
     onChangeRole: (UserAccount, UserRole) -> Unit,
     onToggleStatus: (UserAccount) -> Unit,
-    onAssignVehicle: (UserAccount, String?) -> Unit
+    onAssignVehicle: (UserAccount, String?) -> Unit,
+    onStartEditProfile: (UserAccount) -> Unit,
+    onProfileDraftChanged: (ProfileDraft) -> Unit,
+    onCancelEditProfile: () -> Unit,
+    onSaveProfile: () -> Unit
 ) {
     SectionLabel("CUENTAS REGISTRADAS Y PERMISOS (${state.users.size})", RoleAdminColor)
     Spacer(modifier = Modifier.height(8.dp))
@@ -178,14 +187,26 @@ private fun CuentasTab(
     }
 
     state.visibleUsers.forEach { account ->
-        UserCard(
-            account = account,
-            isMe = state.currentEmail?.equals(account.email, ignoreCase = true) == true,
-            unitPlates = state.unitPlates,
-            onChangeRole = { role -> onChangeRole(account, role) },
-            onToggleStatus = { onToggleStatus(account) },
-            onAssignVehicle = { plate -> onAssignVehicle(account, plate) }
-        )
+        if (state.editingUserUid == account.uid) {
+            ProfileEditForm(
+                account = account,
+                draft = state.profileDraft,
+                error = state.profileError,
+                onChange = onProfileDraftChanged,
+                onCancel = onCancelEditProfile,
+                onSave = onSaveProfile
+            )
+        } else {
+            UserCard(
+                account = account,
+                isMe = state.currentEmail?.equals(account.email, ignoreCase = true) == true,
+                unitPlates = state.unitPlates,
+                onChangeRole = { role -> onChangeRole(account, role) },
+                onToggleStatus = { onToggleStatus(account) },
+                onAssignVehicle = { plate -> onAssignVehicle(account, plate) },
+                onEditProfile = { onStartEditProfile(account) }
+            )
+        }
     }
 }
 
@@ -196,7 +217,8 @@ private fun UserCard(
     unitPlates: List<String>,
     onChangeRole: (UserRole) -> Unit,
     onToggleStatus: () -> Unit,
-    onAssignVehicle: (String?) -> Unit
+    onAssignVehicle: (String?) -> Unit,
+    onEditProfile: () -> Unit
 ) {
     val suspended = account.status == AccountStatus.SUSPENDIDO
 
@@ -217,6 +239,9 @@ private fun UserCard(
                     color = if (suspended) TextMuted else TextPrimary
                 )
                 Text(text = account.email, fontSize = 11.sp, color = TextSecondary)
+                if (account.phone.isNotBlank()) {
+                    Text(text = "Tel: ${account.phone}", fontSize = 11.sp, color = TextSecondary)
+                }
             }
             Spacer(modifier = Modifier.width(8.dp))
             StatusPill(
@@ -253,12 +278,17 @@ private fun UserCard(
             )
         }
 
-        TextButton(onClick = onToggleStatus) {
-            Text(
-                text = if (suspended) "Reactivar cuenta" else "Suspender cuenta",
-                fontSize = 12.sp,
-                color = if (suspended) CyberEmerald else CyberRose
-            )
+        Row {
+            TextButton(onClick = onEditProfile) {
+                Text("Editar datos", fontSize = 12.sp, color = CyberCyan)
+            }
+            TextButton(onClick = onToggleStatus) {
+                Text(
+                    text = if (suspended) "Reactivar cuenta" else "Suspender cuenta",
+                    fontSize = 12.sp,
+                    color = if (suspended) CyberEmerald else CyberRose
+                )
+            }
         }
     }
 }

@@ -15,4 +15,5 @@ interface AdminRepository {
     suspend fun updateUserStatus(uid: String, status: AccountStatus): Result<Unit>
     suspend fun appendLog(level: LogLevel, source: String, message: String)
     suspend fun assignVehicle(uid: String, plate: String?): Result<Unit>
+    suspend fun updateUserProfile(uid: String, fullName: String, phone: String): Result<Unit>
 }

@@ -292,7 +292,7 @@ private fun RowActions(onEdit: () -> Unit, onDelete: () -> Unit) {
 }
 
 @Composable
-private fun EditButtons(onCancel: () -> Unit, onSave: () -> Unit) {
+internal fun EditButtons(onCancel: () -> Unit, onSave: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp)

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import com.google.firebase.firestore.ListenerRegistration
 
 private const val USERS_COLLECTION = "users"
 
@@ -31,6 +32,8 @@ class AuthRepositoryImpl(
 
     private val _currentUser = MutableStateFlow<UserAccount?>(null)
     override val currentUserFlow: StateFlow<UserAccount?> = _currentUser.asStateFlow()
+    private var suspensionListener: ListenerRegistration? = null
+    private var watchedUid: String? = null
 
     init {
         restoreSession()
@@ -157,6 +160,24 @@ class AuthRepositoryImpl(
     private fun publish(user: UserAccount?) {
         _currentUser.value = user
         _session.value = if (user == null) SessionState.SignedOut else SessionState.SignedIn(user)
+        watchSuspension(user?.uid)
+    }
+
+    /** Si un administrador suspende la cuenta mientras la app está abierta, cierra la sesión al instante. */
+    private fun watchSuspension(uid: String?) {
+        if (uid == watchedUid) return
+        suspensionListener?.remove()
+        suspensionListener = null
+        watchedUid = uid
+        if (uid == null) return
+
+        suspensionListener = db.collection(USERS_COLLECTION).document(uid)
+            .addSnapshotListener { snapshot, _ ->
+                if (snapshot?.getString("status") == AccountStatus.SUSPENDIDO.name) {
+                    auth.signOut()
+                    publish(null)
+                }
+            }
     }
 
     private fun UserAccount.toDocument(): Map<String, Any> = mapOf(
