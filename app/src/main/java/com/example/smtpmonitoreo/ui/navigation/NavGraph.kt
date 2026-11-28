@@ -27,9 +27,15 @@ import com.example.smtpmonitoreo.ui.dashboard.AdminDashboard
 import com.example.smtpmonitoreo.ui.dashboard.AlcaldiaDashboard
 import com.example.smtpmonitoreo.ui.dashboard.ChoferDashboard
 import com.example.smtpmonitoreo.ui.dashboard.PasajeroDashboard
-import com.example.smtpmonitoreo.ui.theme.CyberCyan
 import com.example.smtpmonitoreo.ui.theme.DarkBackground
 import org.koin.compose.viewmodel.koinViewModel
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
+import com.example.smtpmonitoreo.ui.components.BrandPlate
+import com.example.smtpmonitoreo.ui.theme.SignalPrimary
 
 object NavRoutes {
     const val AUTH = "auth"
@@ -148,6 +154,14 @@ private fun SplashScreen() {
             .background(DarkBackground),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator(color = CyberCyan)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            BrandPlate()
+            Spacer(modifier = Modifier.height(24.dp))
+            CircularProgressIndicator(
+                color = SignalPrimary,
+                strokeWidth = 2.5.dp,
+                modifier = Modifier.size(28.dp)
+            )
+        }
     }
 }

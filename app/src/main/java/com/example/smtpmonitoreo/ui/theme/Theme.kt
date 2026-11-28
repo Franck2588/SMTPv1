@@ -56,6 +56,7 @@ fun SMTPmonitoreoTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = FuturisticDarkColorScheme,
         typography = Typography,
+        shapes = SmtpShapes,
         content = content
     )
 }

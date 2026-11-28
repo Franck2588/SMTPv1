@@ -1,7 +1,7 @@
 package com.example.smtpmonitoreo.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,11 +12,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -26,30 +30,42 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.smtpmonitoreo.ui.theme.*
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.vector.ImageVector
+
+// Tres formas: chips 8, controles 12, paneles 16
+private val ChipShape = RoundedCornerShape(8.dp)
+private val ControlShape = RoundedCornerShape(12.dp)
+private val PanelShape = RoundedCornerShape(16.dp)
+
+// Línea muy tenue: la diferencia de tono entre fondo y superficie, sola, es casi imperceptible
+private fun hairline() = BorderStroke(1.dp, CyberBorder.copy(alpha = 0.5f))
 
 @Composable
 fun SectionLabel(text: String, color: Color = TextSecondary) {
     Text(
         text = text,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
+        modifier = Modifier.semantics { heading() },
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
         color = color,
-        letterSpacing = 1.2.sp
+        letterSpacing = 0.4.sp
     )
 }
 
-/** Tarjeta de formulario o de detalle con borde de neón. */
+/** Panel de formulario o de detalle. Solo lleva borde de color cuando se pide uno explícito (estado). */
 @Composable
 fun FormCard(
     modifier: Modifier = Modifier,
@@ -57,11 +73,10 @@ fun FormCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .border(1.dp, borderColor, RoundedCornerShape(18.dp)),
-        shape = RoundedCornerShape(18.dp),
-        color = DarkSurface
+        modifier = modifier.fillMaxWidth(),
+        shape = PanelShape,
+        color = DarkSurface,
+        border = if (borderColor == CyberBorder) hairline() else BorderStroke(1.dp, borderColor)
     ) {
         Column(modifier = Modifier.padding(16.dp), content = content)
     }
@@ -76,13 +91,13 @@ fun ListCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .border(1.dp, CyberBorder, RoundedCornerShape(14.dp)),
-        shape = RoundedCornerShape(14.dp),
-        color = DarkSurface
+            .padding(vertical = 3.dp),
+        shape = ControlShape,
+        color = DarkSurface,
+        border = hairline()
     ) {
         Row(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
             content = content
@@ -93,14 +108,15 @@ fun ListCard(
 @Composable
 fun StatusPill(text: String, color: Color) {
     Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = color.copy(alpha = 0.2f)
+        shape = ChipShape,
+        color = color.copy(alpha = 0.16f)
     ) {
         Text(
             text = text,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
             color = color,
+            maxLines = 1,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
     }
@@ -124,11 +140,17 @@ fun AppTextField(
         maxLines = if (singleLine) 1 else 4,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = ControlShape,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = accent,
             unfocusedBorderColor = CyberBorder,
-            focusedLabelColor = accent
+            focusedLabelColor = accent,
+            unfocusedLabelColor = TextSecondary,
+            cursorColor = accent,
+            focusedContainerColor = DarkSurfaceVariant,
+            unfocusedContainerColor = DarkSurfaceVariant,
+            focusedTextColor = TextPrimary,
+            unfocusedTextColor = TextPrimary
         )
     )
 }
@@ -145,11 +167,20 @@ fun ActionButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(48.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = color)
+        modifier = modifier.heightIn(min = 48.dp),   // crece con la fuente grande
+        shape = ControlShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = color,
+            disabledContainerColor = DarkSurfaceVariant
+        )
     ) {
-        Text(text, color = contentColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text(
+            text = text,
+            color = if (enabled) contentColor else TextMuted,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -159,10 +190,12 @@ fun FormError(message: String?) {
         Spacer(modifier = Modifier.height(10.dp))
         Text(
             text = message,
-            fontSize = 12.sp,
-            color = CyberRose,
+            fontSize = 13.sp,
+            color = StatusDanger,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { liveRegion = LiveRegionMode.Polite }
         )
     }
 }
@@ -172,15 +205,15 @@ fun NoticeBanner(text: String, color: Color, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(color.copy(alpha = 0.15f))
-            .border(1.dp, color, RoundedCornerShape(10.dp))
-            .padding(10.dp)
+            .clip(ControlShape)
+            .background(color.copy(alpha = 0.14f).compositeOver(DarkSurface))
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Text(
             text = text,
             color = color,
-            fontSize = 12.sp,
+            fontSize = 13.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
@@ -195,27 +228,41 @@ fun CountBars(
     emptyText: String = "Sin datos todavía."
 ) {
     if (items.isEmpty()) {
-        Text(text = emptyText, fontSize = 12.sp, color = TextSecondary)
+        Text(text = emptyText, fontSize = 13.sp, color = TextSecondary)
         return
     }
     val max = items.maxOf { it.second }.coerceAtLeast(1)
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         items.forEach { (label, count) ->
             Column {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = label, fontSize = 12.sp, color = TextPrimary)
-                    Text(text = "$count", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = color)
+                    Text(
+                        text = label,
+                        fontSize = 13.sp,
+                        color = TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = "$count",
+                        fontFamily = SmtpNumeric,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = color
+                    )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp))
+                        .height(8.dp)
+                        .clip(ChipShape)
                         .background(DarkSurfaceVariant)
                 ) {
                     Box(
@@ -229,7 +276,8 @@ fun CountBars(
         }
     }
 }
-/** Tarjeta con un indicador numérico (KPI). */
+
+/** Indicador numérico (KPI). El título admite dos líneas para no recortarse con fuente grande. */
 @Composable
 fun KpiCard(
     title: String,
@@ -239,39 +287,42 @@ fun KpiCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .border(1.dp, CyberBorder, RoundedCornerShape(16.dp)),
-        color = DarkSurface
+        modifier = modifier,
+        shape = PanelShape,
+        color = DarkSurface,
+        border = hairline()
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = title,
+                contentDescription = null,   // el título ya describe el indicador
                 tint = accentColor,
                 modifier = Modifier.size(22.dp)
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = value,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontFamily = SmtpNumeric,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
                 color = TextPrimary
             )
             Text(
                 text = title,
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 color = TextSecondary,
-                maxLines = 1
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
 }
 
-/** Chip de filtro seleccionable. */
+/** Chip de filtro seleccionable (selección única). */
 @Composable
 fun FilterPill(
     label: String,
@@ -282,21 +333,26 @@ fun FilterPill(
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .clickable { onClick() },
-        color = if (selected) color.copy(alpha = 0.2f) else DarkSurfaceVariant,
+            .heightIn(min = 48.dp)
+            .clip(ControlShape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        shape = ControlShape,
+        color = if (selected) color.copy(alpha = 0.16f).compositeOver(DarkSurface) else DarkSurfaceVariant,
         border = BorderStroke(1.dp, if (selected) color else CyberBorder)
     ) {
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            color = if (selected) color else TextSecondary,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
-        )
+        Box(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (selected) color else TextSecondary,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

@@ -1,7 +1,5 @@
 package com.example.smtpmonitoreo.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -10,9 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.smtpmonitoreo.ui.theme.*
@@ -26,22 +22,20 @@ fun LogoutDialog(
     if (showDialog) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            containerColor = DarkSurface,
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier.border(1.dp, CyberRose, RoundedCornerShape(20.dp)),
+            containerColor = DarkSurfaceElevated,
+            shape = RoundedCornerShape(16.dp),
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.Logout,
-                        contentDescription = "Logout",
-                        tint = CyberRose,
+                        contentDescription = null,
+                        tint = SignalPrimary,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "¿CERRAR SESIÓN?",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
+                        text = "¿Cerrar sesión?",
+                        style = MaterialTheme.typography.titleLarge,
                         color = TextPrimary
                     )
                 }
@@ -49,7 +43,7 @@ fun LogoutDialog(
             text = {
                 Text(
                     text = "¿Estás seguro de que deseas salir del Sistema de Monitoreo del Transporte Paceño (SMTP)?",
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
             },
@@ -59,19 +53,22 @@ fun LogoutDialog(
                         onDismiss()
                         onConfirm()
                     },
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = CyberRose)
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SignalPrimary,
+                        contentColor = DarkBackground
+                    )
                 ) {
-                    Text("CERRAR SESIÓN", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("Cerrar sesión", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 }
             },
             dismissButton = {
-                OutlinedButton(
+                TextButton(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TextSecondary)
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("CANCELAR", fontSize = 12.sp)
+                    Text("Cancelar", color = TextSecondary, fontSize = 14.sp)
                 }
             }
         )

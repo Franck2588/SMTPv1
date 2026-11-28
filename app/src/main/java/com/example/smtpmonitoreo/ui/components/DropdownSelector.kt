@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -24,12 +25,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.smtpmonitoreo.ui.theme.CyberBorder
-import com.example.smtpmonitoreo.ui.theme.CyberCyan
+import com.example.smtpmonitoreo.ui.theme.DarkSurfaceElevated
 import com.example.smtpmonitoreo.ui.theme.DarkSurfaceVariant
+import com.example.smtpmonitoreo.ui.theme.SignalPrimary
 import com.example.smtpmonitoreo.ui.theme.TextPrimary
+import com.example.smtpmonitoreo.ui.theme.TextSecondary
 
 @Composable
 fun DropdownSelector(
@@ -44,21 +49,29 @@ fun DropdownSelector(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .border(1.dp, CyberBorder, RoundedCornerShape(10.dp))
-                .clickable { expanded = true },
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .border(1.dp, CyberBorder, RoundedCornerShape(12.dp))
+                .clickable(role = Role.DropdownList) { expanded = true },
             color = DarkSurfaceVariant
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                modifier = Modifier.padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = value, fontSize = 13.sp, color = TextPrimary)
+                Text(
+                    text = value,
+                    fontSize = 14.sp,
+                    color = TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = "Desplegar",
-                    tint = CyberCyan
+                    contentDescription = null,   // el rol "lista desplegable" ya se anuncia
+                    tint = TextSecondary
                 )
             }
         }
@@ -66,11 +79,17 @@ fun DropdownSelector(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.background(DarkSurfaceVariant)
+            modifier = Modifier.background(DarkSurfaceElevated)
         ) {
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option, color = TextPrimary, fontSize = 13.sp) },
+                    text = {
+                        Text(
+                            text = option,
+                            color = if (option == value) SignalPrimary else TextPrimary,
+                            fontSize = 14.sp
+                        )
+                    },
                     onClick = {
                         onSelect(option)
                         expanded = false
