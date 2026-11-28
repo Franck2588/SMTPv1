@@ -1,23 +1,56 @@
 package com.example.smtpmonitoreo.ui.dashboard
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.ReportProblem
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,33 +61,34 @@ import com.example.smtpmonitoreo.data.model.TransportUnit
 import com.example.smtpmonitoreo.data.model.UserAccount
 import com.example.smtpmonitoreo.data.model.UserRole
 import com.example.smtpmonitoreo.domain.LaPazPlaces
+import com.example.smtpmonitoreo.ui.components.ActionButton
+import com.example.smtpmonitoreo.ui.components.AppTextField
+import com.example.smtpmonitoreo.ui.components.ConnectionBanner
 import com.example.smtpmonitoreo.ui.components.DashboardTopBar
 import com.example.smtpmonitoreo.ui.components.DropdownSelector
-import com.example.smtpmonitoreo.ui.components.ConnectionBanner
-import com.example.smtpmonitoreo.ui.components.SmtpMapView
-import com.example.smtpmonitoreo.ui.theme.*
-import org.koin.compose.viewmodel.koinViewModel
-import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.toArgb
-import com.example.smtpmonitoreo.ui.components.MapPin
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextOverflow
-import com.example.smtpmonitoreo.ui.components.LinePlate
-import com.example.smtpmonitoreo.ui.components.routeColor
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import com.example.smtpmonitoreo.ui.components.ActionButton
 import com.example.smtpmonitoreo.ui.components.FormCard
 import com.example.smtpmonitoreo.ui.components.FormError
+import com.example.smtpmonitoreo.ui.components.LinePlate
 import com.example.smtpmonitoreo.ui.components.ListCard
+import com.example.smtpmonitoreo.ui.components.MapPin
 import com.example.smtpmonitoreo.ui.components.NoticeBanner
+import com.example.smtpmonitoreo.ui.components.SmtpMapView
 import com.example.smtpmonitoreo.ui.components.StatusPill
-import com.example.smtpmonitoreo.ui.components.AppTextField
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import com.example.smtpmonitoreo.ui.components.routeColor
+import com.example.smtpmonitoreo.ui.theme.BorderSubtle
+import com.example.smtpmonitoreo.ui.theme.DarkBackground
+import com.example.smtpmonitoreo.ui.theme.DarkSurface
+import com.example.smtpmonitoreo.ui.theme.Motion
+import com.example.smtpmonitoreo.ui.theme.RolePasajeroColor
+import com.example.smtpmonitoreo.ui.theme.SignalPrimary
+import com.example.smtpmonitoreo.ui.theme.SmtpNumeric
+import com.example.smtpmonitoreo.ui.theme.StatusDanger
+import com.example.smtpmonitoreo.ui.theme.StatusOk
+import com.example.smtpmonitoreo.ui.theme.StatusWarn
+import com.example.smtpmonitoreo.ui.theme.TextMuted
+import com.example.smtpmonitoreo.ui.theme.TextPrimary
+import com.example.smtpmonitoreo.ui.theme.TextSecondary
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun PasajeroDashboard(
@@ -150,7 +184,7 @@ private fun PasajeroBottomBar(
     onSelect: (PasajeroTab) -> Unit
 ) {
     Column {
-        HorizontalDivider(color = CyberBorder)
+        HorizontalDivider(color = BorderSubtle)
         NavigationBar(
             containerColor = DarkSurface,
             tonalElevation = 0.dp
@@ -211,7 +245,7 @@ private fun MapaTab(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     color = DarkSurface,
-                    border = BorderStroke(1.dp, CyberBorder)
+                    border = BorderStroke(1.dp, BorderSubtle)
                 ) {
                     Text(
                         text = "No hay unidades transmitiendo en este momento.",
@@ -245,7 +279,7 @@ private fun UnitCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = DarkSurface,
-        border = BorderStroke(1.dp, CyberBorder)
+        border = BorderStroke(1.dp, BorderSubtle)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Identidad de la unidad: placa de línea + matrícula
@@ -595,9 +629,9 @@ private fun IncidentRow(incident: IncidentReport) {
 }
 
 private fun incidentStatusColor(status: IncidentStatus): Color = when (status) {
-    IncidentStatus.RESUELTO -> CyberEmerald
-    IncidentStatus.EN_REVISION -> CyberAmber
-    IncidentStatus.RECIBIDO -> CyberRose
+    IncidentStatus.RESUELTO -> StatusOk
+    IncidentStatus.EN_REVISION -> StatusWarn
+    IncidentStatus.RECIBIDO -> StatusDanger
 }
 
 @Composable

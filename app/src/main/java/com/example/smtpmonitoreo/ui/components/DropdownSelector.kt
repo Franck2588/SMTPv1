@@ -29,7 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.smtpmonitoreo.ui.theme.CyberBorder
+import com.example.smtpmonitoreo.ui.theme.BorderSubtle
 import com.example.smtpmonitoreo.ui.theme.DarkSurfaceElevated
 import com.example.smtpmonitoreo.ui.theme.DarkSurfaceVariant
 import com.example.smtpmonitoreo.ui.theme.SignalPrimary
@@ -51,7 +51,7 @@ fun DropdownSelector(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .border(1.dp, CyberBorder, RoundedCornerShape(12.dp))
+                .border(1.dp, BorderSubtle, RoundedCornerShape(12.dp))
                 .clickable(role = Role.DropdownList) { expanded = true },
             color = DarkSurfaceVariant
         ) {

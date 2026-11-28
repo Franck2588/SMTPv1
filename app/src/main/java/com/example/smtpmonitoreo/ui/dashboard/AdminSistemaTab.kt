@@ -2,7 +2,18 @@ package com.example.smtpmonitoreo.ui.dashboard
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsBus
@@ -32,7 +43,17 @@ import com.example.smtpmonitoreo.ui.components.KpiCard
 import com.example.smtpmonitoreo.ui.components.ListCard
 import com.example.smtpmonitoreo.ui.components.SectionLabel
 import com.example.smtpmonitoreo.ui.components.StatusPill
-import com.example.smtpmonitoreo.ui.theme.*
+import com.example.smtpmonitoreo.ui.theme.BorderSubtle
+import com.example.smtpmonitoreo.ui.theme.DarkBackground
+import com.example.smtpmonitoreo.ui.theme.DarkSurfaceVariant
+import com.example.smtpmonitoreo.ui.theme.SignalPrimary
+import com.example.smtpmonitoreo.ui.theme.StatusDanger
+import com.example.smtpmonitoreo.ui.theme.StatusOk
+import com.example.smtpmonitoreo.ui.theme.StatusWarn
+import com.example.smtpmonitoreo.ui.theme.TextMuted
+import com.example.smtpmonitoreo.ui.theme.TextPrimary
+import com.example.smtpmonitoreo.ui.theme.TextSecondary
+import com.example.smtpmonitoreo.ui.theme.accentColor
 
 // ------------------------------------------------------------------
 // TAB 3: MONITOREO TÉCNICO Y LOGS
@@ -100,7 +121,7 @@ internal fun SistemaTab(
     CountBars(items = health.usersByRole, color = SignalPrimary)
 
     Spacer(modifier = Modifier.height(20.dp))
-    HorizontalDivider(color = CyberBorder.copy(alpha = 0.5f))
+    HorizontalDivider(color = BorderSubtle.copy(alpha = 0.5f))
     Spacer(modifier = Modifier.height(20.dp))
 
     SectionLabel("Registro de eventos (logs)")

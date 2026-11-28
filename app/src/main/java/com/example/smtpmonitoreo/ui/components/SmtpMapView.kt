@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -36,23 +37,27 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.smtpmonitoreo.BuildConfig
 import com.example.smtpmonitoreo.data.model.RouteModel
 import com.example.smtpmonitoreo.data.model.TransportUnit
 import com.example.smtpmonitoreo.ui.map.RoutePathsViewModel
-import com.example.smtpmonitoreo.ui.theme.*
+import com.example.smtpmonitoreo.ui.theme.BorderSubtle
+import com.example.smtpmonitoreo.ui.theme.DarkBackground
+import com.example.smtpmonitoreo.ui.theme.SignalPrimary
+import com.example.smtpmonitoreo.ui.theme.StatusOk
+import com.example.smtpmonitoreo.ui.theme.StatusWarn
+import com.example.smtpmonitoreo.ui.theme.TextMuted
+import com.example.smtpmonitoreo.ui.theme.TextPrimary
 import org.koin.compose.viewmodel.koinViewModel
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
+import org.osmdroid.util.MapTileIndex
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
-import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
-import org.osmdroid.util.MapTileIndex
-import com.example.smtpmonitoreo.BuildConfig
-import androidx.compose.ui.text.style.TextAlign
 
 /** Punto fijo con etiqueta (por ejemplo A = origen, B = destino). */
 data class MapPin(
@@ -117,7 +122,7 @@ fun SmtpMapView(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .border(1.dp, CyberBorder, RoundedCornerShape(16.dp))
+            .border(1.dp, BorderSubtle, RoundedCornerShape(16.dp))
     ) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -142,7 +147,7 @@ fun SmtpMapView(
                 .padding(12.dp),
             shape = RoundedCornerShape(8.dp),
             color = DarkBackground.copy(alpha = 0.88f),
-            border = BorderStroke(1.dp, CyberBorder)
+            border = BorderStroke(1.dp, BorderSubtle)
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -171,12 +176,12 @@ fun SmtpMapView(
                     .padding(24.dp),
                 shape = RoundedCornerShape(12.dp),
                 color = DarkBackground.copy(alpha = 0.92f),
-                border = BorderStroke(1.dp, CyberAmber)
+                border = BorderStroke(1.dp, StatusWarn)
             ) {
                 Text(
                     text = "Falta MAPTILER_KEY en local.properties: el mapa no puede cargar las teselas.",
                     fontSize = 12.sp,
-                    color = CyberAmber,
+                    color = StatusWarn,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(14.dp)
                 )
@@ -211,12 +216,8 @@ private fun createLaPazMapView(context: Context): MapView = MapView(context).app
     }
 }
 
-private fun unitColor(unit: TransportUnit): Int = when {
-    !unit.isTransmitting -> TextMuted.toArgb()
-    unit.vehicleType == "Trufi" -> CyberViolet.toArgb()
-    unit.vehicleType == "Bus" -> RoleAdminColor.toArgb()
-    else -> CyberCyan.toArgb()
-}
+private fun unitColor(unit: TransportUnit): Int =
+    if (unit.isTransmitting) SignalPrimary.toArgb() else TextMuted.toArgb()
 
 private fun MapView.render(
     units: List<TransportUnit>,
@@ -239,7 +240,7 @@ private fun MapView.render(
         if (points.size < 2) return@forEach
 
         val base = runCatching { android.graphics.Color.parseColor(route.colorHex) }
-            .getOrDefault(CyberCyan.toArgb())
+            .getOrDefault(SignalPrimary.toArgb())
         val highlighted = route.id == highlightedRouteId
         val dimmed = highlightedRouteId != null && !highlighted
         val geoPoints = points.map { GeoPoint(it.first, it.second) }

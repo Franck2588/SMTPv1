@@ -3,10 +3,12 @@ package com.example.smtpmonitoreo.ui.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.smtpmonitoreo.BuildConfig
 import com.example.smtpmonitoreo.data.demo.DemoSeeder
 import com.example.smtpmonitoreo.data.model.AccountStatus
 import com.example.smtpmonitoreo.data.model.IncidentReport
 import com.example.smtpmonitoreo.data.model.LogLevel
+import com.example.smtpmonitoreo.data.model.RouteModel
 import com.example.smtpmonitoreo.data.model.SystemLog
 import com.example.smtpmonitoreo.data.model.TransportUnit
 import com.example.smtpmonitoreo.data.model.UserAccount
@@ -14,9 +16,16 @@ import com.example.smtpmonitoreo.data.model.UserRole
 import com.example.smtpmonitoreo.data.repository.AdminRepository
 import com.example.smtpmonitoreo.data.repository.AuthRepository
 import com.example.smtpmonitoreo.data.repository.MonitoringRepository
+import com.example.smtpmonitoreo.domain.AppMonitor
 import com.example.smtpmonitoreo.domain.HealthCalculator
+import com.example.smtpmonitoreo.domain.ProfileDraft
+import com.example.smtpmonitoreo.domain.RouteDraft
+import com.example.smtpmonitoreo.domain.RouteEditing
 import com.example.smtpmonitoreo.domain.SystemHealth
+import com.example.smtpmonitoreo.domain.UnitDraft
+import com.example.smtpmonitoreo.domain.UnitEditing
 import com.example.smtpmonitoreo.domain.UserAdminRules
+import com.example.smtpmonitoreo.domain.Validation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,15 +34,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.example.smtpmonitoreo.BuildConfig
-import com.example.smtpmonitoreo.domain.AppMonitor
-import com.example.smtpmonitoreo.data.model.RouteModel
-import com.example.smtpmonitoreo.domain.RouteDraft
-import com.example.smtpmonitoreo.domain.RouteEditing
-import com.example.smtpmonitoreo.domain.UnitDraft
-import com.example.smtpmonitoreo.domain.UnitEditing
-import com.example.smtpmonitoreo.domain.Validation
-import com.example.smtpmonitoreo.domain.ProfileDraft
 
 private const val MAX_VISIBLE_LOGS = 50
 

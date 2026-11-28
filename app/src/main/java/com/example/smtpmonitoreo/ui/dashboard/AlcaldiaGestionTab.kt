@@ -1,6 +1,11 @@
 package com.example.smtpmonitoreo.ui.dashboard
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,7 +29,13 @@ import com.example.smtpmonitoreo.ui.components.ListCard
 import com.example.smtpmonitoreo.ui.components.SectionLabel
 import com.example.smtpmonitoreo.ui.components.StatusPill
 import com.example.smtpmonitoreo.ui.components.routeColor
-import com.example.smtpmonitoreo.ui.theme.*
+import com.example.smtpmonitoreo.ui.theme.DarkBackground
+import com.example.smtpmonitoreo.ui.theme.SignalPrimary
+import com.example.smtpmonitoreo.ui.theme.SmtpNumeric
+import com.example.smtpmonitoreo.ui.theme.StatusOk
+import com.example.smtpmonitoreo.ui.theme.StatusWarn
+import com.example.smtpmonitoreo.ui.theme.TextPrimary
+import com.example.smtpmonitoreo.ui.theme.TextSecondary
 
 // ------------------------------------------------------------------
 // TAB 2: GESTIÓN DE RUTAS, UNIDADES Y CHOFERES (RF-40, RF-41)

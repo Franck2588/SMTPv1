@@ -5,14 +5,14 @@ import androidx.lifecycle.viewModelScope
 import com.example.smtpmonitoreo.data.model.UserRole
 import com.example.smtpmonitoreo.data.repository.AuthRepository
 import com.example.smtpmonitoreo.data.repository.SessionState
+import com.example.smtpmonitoreo.domain.AppMonitor
 import com.example.smtpmonitoreo.domain.AuthRules
+import com.example.smtpmonitoreo.domain.DemoAccounts
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.example.smtpmonitoreo.domain.DemoAccounts
-import com.example.smtpmonitoreo.domain.AppMonitor
 
 data class AuthUiState(
     val email: String = "",

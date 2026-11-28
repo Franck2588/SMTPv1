@@ -16,7 +16,9 @@ import com.example.smtpmonitoreo.ui.components.AppTextField
 import com.example.smtpmonitoreo.ui.components.FormCard
 import com.example.smtpmonitoreo.ui.components.FormError
 import com.example.smtpmonitoreo.ui.components.SectionLabel
-import com.example.smtpmonitoreo.ui.theme.*
+import com.example.smtpmonitoreo.ui.theme.SignalPrimary
+import com.example.smtpmonitoreo.ui.theme.TextPrimary
+import com.example.smtpmonitoreo.ui.theme.TextSecondary
 
 @Composable
 internal fun ProfileEditForm(

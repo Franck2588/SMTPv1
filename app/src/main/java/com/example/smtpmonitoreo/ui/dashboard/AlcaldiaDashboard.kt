@@ -1,14 +1,32 @@
 package com.example.smtpmonitoreo.ui.dashboard
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.AltRoute
+import androidx.compose.material.icons.filled.AssignmentLate
+import androidx.compose.material.icons.filled.DirectionsBus
+import androidx.compose.material.icons.filled.EditRoad
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.ReportProblem
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -40,12 +58,19 @@ import com.example.smtpmonitoreo.ui.components.DropdownSelector
 import com.example.smtpmonitoreo.ui.components.NoticeBanner
 import com.example.smtpmonitoreo.ui.components.SectionLabel
 import com.example.smtpmonitoreo.ui.components.SmtpMapView
-import com.example.smtpmonitoreo.ui.theme.*
+import com.example.smtpmonitoreo.ui.theme.BorderSubtle
+import com.example.smtpmonitoreo.ui.theme.DarkBackground
+import com.example.smtpmonitoreo.ui.theme.DarkSurface
+import com.example.smtpmonitoreo.ui.theme.Motion
+import com.example.smtpmonitoreo.ui.theme.RoleAlcaldiaColor
+import com.example.smtpmonitoreo.ui.theme.SignalPrimary
+import com.example.smtpmonitoreo.ui.theme.SmtpNumeric
+import com.example.smtpmonitoreo.ui.theme.StatusDanger
+import com.example.smtpmonitoreo.ui.theme.StatusOk
+import com.example.smtpmonitoreo.ui.theme.StatusWarn
+import com.example.smtpmonitoreo.ui.theme.TextPrimary
+import com.example.smtpmonitoreo.ui.theme.TextSecondary
 import org.koin.compose.viewmodel.koinViewModel
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 
 private data class TabSpec(val tab: AlcaldiaTab, val label: String, val icon: ImageVector)
 
@@ -160,7 +185,7 @@ private fun AlcaldiaBottomBar(
     onSelect: (AlcaldiaTab) -> Unit
 ) {
     Column {
-        HorizontalDivider(color = CyberBorder)
+        HorizontalDivider(color = BorderSubtle)
         NavigationBar(
             containerColor = DarkSurface,
             tonalElevation = 0.dp
@@ -251,7 +276,7 @@ internal fun SupervisionTab(
 @Composable
 private fun SectionDivider() {
     Spacer(modifier = Modifier.height(20.dp))
-    HorizontalDivider(color = CyberBorder.copy(alpha = 0.5f))
+    HorizontalDivider(color = BorderSubtle.copy(alpha = 0.5f))
     Spacer(modifier = Modifier.height(20.dp))
 }
 
@@ -266,7 +291,7 @@ private fun KpiStrip(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = DarkSurface,
-        border = BorderStroke(1.dp, CyberBorder.copy(alpha = 0.5f))
+        border = BorderStroke(1.dp, BorderSubtle.copy(alpha = 0.5f))
     ) {
         Row(
             modifier = Modifier
@@ -280,7 +305,7 @@ private fun KpiStrip(
                 accentColor = StatusOk,
                 modifier = Modifier.weight(1f)
             )
-            VerticalDivider(color = CyberBorder.copy(alpha = 0.5f))
+            VerticalDivider(color = BorderSubtle.copy(alpha = 0.5f))
             KpiCell(
                 title = "Rutas oficiales",
                 value = "$routes",
@@ -288,7 +313,7 @@ private fun KpiStrip(
                 accentColor = SignalPrimary,
                 modifier = Modifier.weight(1f)
             )
-            VerticalDivider(color = CyberBorder.copy(alpha = 0.5f))
+            VerticalDivider(color = BorderSubtle.copy(alpha = 0.5f))
             KpiCell(
                 title = "Reportes hoy",
                 value = "$incidentsToday",
@@ -351,7 +376,7 @@ private fun KpiCard(
     Surface(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .border(1.dp, CyberBorder, RoundedCornerShape(16.dp)),
+            .border(1.dp, BorderSubtle, RoundedCornerShape(16.dp)),
         color = DarkSurface
     ) {
         Column(

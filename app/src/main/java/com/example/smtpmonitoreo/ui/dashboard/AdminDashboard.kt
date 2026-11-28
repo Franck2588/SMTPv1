@@ -1,16 +1,32 @@
 package com.example.smtpmonitoreo.ui.dashboard
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.EditRoad
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -44,12 +60,20 @@ import com.example.smtpmonitoreo.ui.components.FormCard
 import com.example.smtpmonitoreo.ui.components.NoticeBanner
 import com.example.smtpmonitoreo.ui.components.SectionLabel
 import com.example.smtpmonitoreo.ui.components.StatusPill
-import com.example.smtpmonitoreo.ui.theme.*
+import com.example.smtpmonitoreo.ui.theme.BorderSubtle
+import com.example.smtpmonitoreo.ui.theme.DarkBackground
+import com.example.smtpmonitoreo.ui.theme.DarkSurface
+import com.example.smtpmonitoreo.ui.theme.DarkSurfaceVariant
+import com.example.smtpmonitoreo.ui.theme.Motion
+import com.example.smtpmonitoreo.ui.theme.RoleAdminColor
+import com.example.smtpmonitoreo.ui.theme.SignalPrimary
+import com.example.smtpmonitoreo.ui.theme.StatusDanger
+import com.example.smtpmonitoreo.ui.theme.StatusOk
+import com.example.smtpmonitoreo.ui.theme.TextMuted
+import com.example.smtpmonitoreo.ui.theme.TextPrimary
+import com.example.smtpmonitoreo.ui.theme.TextSecondary
+import com.example.smtpmonitoreo.ui.theme.accentColor
 import org.koin.compose.viewmodel.koinViewModel
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 
 private const val NO_UNIT = "Sin unidad"
 
@@ -158,7 +182,7 @@ private fun AdminBottomBar(
     onSelect: (AdminTab) -> Unit
 ) {
     Column {
-        HorizontalDivider(color = CyberBorder)
+        HorizontalDivider(color = BorderSubtle)
         NavigationBar(
             containerColor = DarkSurface,
             tonalElevation = 0.dp
@@ -379,7 +403,7 @@ private fun RoleChip(
             .clip(RoundedCornerShape(8.dp))
             .clickable { onClick() },
         color = if (selected) role.accentColor.copy(alpha = 0.2f) else DarkSurfaceVariant,
-        border = BorderStroke(1.dp, if (selected) role.accentColor else CyberBorder)
+        border = BorderStroke(1.dp, if (selected) role.accentColor else BorderSubtle)
     ) {
         Text(
             text = role.displayName,

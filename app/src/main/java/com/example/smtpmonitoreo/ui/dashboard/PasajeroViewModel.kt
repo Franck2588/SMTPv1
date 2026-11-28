@@ -8,6 +8,8 @@ import com.example.smtpmonitoreo.data.model.RouteModel
 import com.example.smtpmonitoreo.data.model.TransportUnit
 import com.example.smtpmonitoreo.data.repository.AuthRepository
 import com.example.smtpmonitoreo.data.repository.MonitoringRepository
+import com.example.smtpmonitoreo.data.repository.WriteStatus
+import com.example.smtpmonitoreo.domain.AppMonitor
 import com.example.smtpmonitoreo.domain.EtaCalculator
 import com.example.smtpmonitoreo.domain.LaPazPlaces
 import com.example.smtpmonitoreo.domain.PlateValidator
@@ -23,8 +25,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Locale
-import com.example.smtpmonitoreo.data.repository.WriteStatus
-import com.example.smtpmonitoreo.domain.AppMonitor
 
 enum class PasajeroTab { MAPA, RUTAS, REPORTAR }
 

@@ -1,33 +1,31 @@
 package com.example.smtpmonitoreo.ui.theme
 
 import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val FuturisticDarkColorScheme = darkColorScheme(
-    primary = CyberCyan,
+private val SmtpDarkColorScheme = darkColorScheme(
+    primary = SignalPrimary,
     onPrimary = DarkBackground,
     primaryContainer = DarkSurfaceElevated,
-    onPrimaryContainer = CyberCyan,
+    onPrimaryContainer = SignalPrimary,
 
-    secondary = CyberViolet,
-    onSecondary = TextPrimary,
+    secondary = TextSecondary,
+    onSecondary = DarkBackground,
     secondaryContainer = DarkSurfaceVariant,
-    onSecondaryContainer = CyberViolet,
+    onSecondaryContainer = TextPrimary,
 
-    tertiary = CyberEmerald,
+    tertiary = StatusOk,
     onTertiary = DarkBackground,
     tertiaryContainer = DarkSurfaceVariant,
-    onTertiaryContainer = CyberEmerald,
+    onTertiaryContainer = StatusOk,
 
-    error = CyberRose,
-    onError = TextPrimary,
+    error = StatusDanger,
+    onError = DarkBackground,
 
     background = DarkBackground,
     onBackground = TextPrimary,
@@ -36,7 +34,8 @@ private val FuturisticDarkColorScheme = darkColorScheme(
     onSurface = TextPrimary,
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = TextSecondary,
-    outline = CyberBorder
+    outline = BorderSubtle,
+    outlineVariant = BorderSubtle
 )
 
 @Composable
@@ -54,7 +53,7 @@ fun SMTPmonitoreoTheme(content: @Composable () -> Unit) {
     }
 
     MaterialTheme(
-        colorScheme = FuturisticDarkColorScheme,
+        colorScheme = SmtpDarkColorScheme,
         typography = Typography,
         shapes = SmtpShapes,
         content = content

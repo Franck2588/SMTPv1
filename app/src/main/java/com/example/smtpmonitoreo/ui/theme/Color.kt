@@ -7,7 +7,7 @@ val DarkBackground = Color(0xFF0C1116)
 val DarkSurface = Color(0xFF151C24)
 val DarkSurfaceVariant = Color(0xFF1E2832)
 val DarkSurfaceElevated = Color(0xFF273340)
-val CyberBorder = Color(0xFF2C3945)          // uso puntual: mapa y estados seleccionados
+val BorderSubtle = Color(0xFF2C3945)          // uso puntual: mapa y estados seleccionados
 
 // ── Texto ──
 val TextPrimary = Color(0xFFEEF2F6)
@@ -26,9 +26,3 @@ val RoleChoferColor = Color(0xFF2BC0B4)
 val RoleAlcaldiaColor = Color(0xFF9B8CF5)
 val RoleAdminColor = Color(0xFFD9A066)
 
-// ── Alias temporales: se mantienen para que cada lote compile; se retiran al final ──
-val CyberCyan = SignalPrimary
-val CyberEmerald = StatusOk
-val CyberAmber = StatusWarn
-val CyberRose = StatusDanger
-val CyberViolet = RoleAlcaldiaColor

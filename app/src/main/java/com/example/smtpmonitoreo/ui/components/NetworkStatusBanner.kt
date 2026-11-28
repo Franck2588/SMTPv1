@@ -2,6 +2,8 @@ package com.example.smtpmonitoreo.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -29,10 +31,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.smtpmonitoreo.domain.ConnectionState
-import com.example.smtpmonitoreo.ui.theme.*
+import com.example.smtpmonitoreo.ui.theme.DarkSurface
+import com.example.smtpmonitoreo.ui.theme.Motion
+import com.example.smtpmonitoreo.ui.theme.StatusOk
+import com.example.smtpmonitoreo.ui.theme.StatusWarn
+import com.example.smtpmonitoreo.ui.theme.TextPrimary
+import com.example.smtpmonitoreo.ui.theme.TextSecondary
 import org.koin.compose.viewmodel.koinViewModel
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 
 /** Banner con el estado real de la conexión (RNF-18). Va debajo de la barra superior. */
 @Composable

@@ -2,7 +2,15 @@ package com.example.smtpmonitoreo.ui.dashboard
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -30,7 +38,17 @@ import com.example.smtpmonitoreo.ui.components.LinePlate
 import com.example.smtpmonitoreo.ui.components.SectionLabel
 import com.example.smtpmonitoreo.ui.components.StatusPill
 import com.example.smtpmonitoreo.ui.components.routeColor
-import com.example.smtpmonitoreo.ui.theme.*
+import com.example.smtpmonitoreo.ui.theme.BorderSubtle
+import com.example.smtpmonitoreo.ui.theme.DarkBackground
+import com.example.smtpmonitoreo.ui.theme.DarkSurfaceElevated
+import com.example.smtpmonitoreo.ui.theme.DarkSurfaceVariant
+import com.example.smtpmonitoreo.ui.theme.SignalPrimary
+import com.example.smtpmonitoreo.ui.theme.StatusDanger
+import com.example.smtpmonitoreo.ui.theme.StatusOk
+import com.example.smtpmonitoreo.ui.theme.StatusWarn
+import com.example.smtpmonitoreo.ui.theme.TextMuted
+import com.example.smtpmonitoreo.ui.theme.TextPrimary
+import com.example.smtpmonitoreo.ui.theme.TextSecondary
 
 // ------------------------------------------------------------------
 // TAB 3: RESOLUCIÓN DE INCIDENTES (RF-43)
@@ -262,7 +280,7 @@ private fun StatusFilterChip(
             .clip(RoundedCornerShape(10.dp))
             .clickable { onClick() },
         color = if (selected) color.copy(alpha = 0.2f) else DarkSurfaceVariant,
-        border = BorderStroke(1.dp, if (selected) color else CyberBorder)
+        border = BorderStroke(1.dp, if (selected) color else BorderSubtle)
     ) {
         Text(
             text = label,
@@ -279,7 +297,7 @@ private fun StatusFilterChip(
 }
 
 private fun incidentColor(status: IncidentStatus): Color = when (status) {
-    IncidentStatus.RECIBIDO -> CyberRose
-    IncidentStatus.EN_REVISION -> CyberAmber
-    IncidentStatus.RESUELTO -> CyberEmerald
+    IncidentStatus.RECIBIDO -> StatusDanger
+    IncidentStatus.EN_REVISION -> StatusWarn
+    IncidentStatus.RESUELTO -> StatusOk
 }

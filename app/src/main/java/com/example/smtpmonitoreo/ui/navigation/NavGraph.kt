@@ -2,7 +2,11 @@ package com.example.smtpmonitoreo.ui.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -23,19 +28,14 @@ import com.example.smtpmonitoreo.data.model.UserRole
 import com.example.smtpmonitoreo.data.repository.SessionState
 import com.example.smtpmonitoreo.ui.auth.AuthScreen
 import com.example.smtpmonitoreo.ui.auth.AuthViewModel
+import com.example.smtpmonitoreo.ui.components.BrandPlate
 import com.example.smtpmonitoreo.ui.dashboard.AdminDashboard
 import com.example.smtpmonitoreo.ui.dashboard.AlcaldiaDashboard
 import com.example.smtpmonitoreo.ui.dashboard.ChoferDashboard
 import com.example.smtpmonitoreo.ui.dashboard.PasajeroDashboard
 import com.example.smtpmonitoreo.ui.theme.DarkBackground
-import org.koin.compose.viewmodel.koinViewModel
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.unit.dp
-import com.example.smtpmonitoreo.ui.components.BrandPlate
 import com.example.smtpmonitoreo.ui.theme.SignalPrimary
+import org.koin.compose.viewmodel.koinViewModel
 
 object NavRoutes {
     const val AUTH = "auth"
