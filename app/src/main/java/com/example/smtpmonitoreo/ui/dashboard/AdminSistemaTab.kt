@@ -8,12 +8,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.ReportProblem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -23,18 +25,17 @@ import com.example.smtpmonitoreo.data.model.LogLevel
 import com.example.smtpmonitoreo.data.model.SystemLog
 import com.example.smtpmonitoreo.data.model.UserRole
 import com.example.smtpmonitoreo.domain.DateFormats
+import com.example.smtpmonitoreo.ui.components.ActionButton
 import com.example.smtpmonitoreo.ui.components.CountBars
 import com.example.smtpmonitoreo.ui.components.FilterPill
-import com.example.smtpmonitoreo.ui.components.FormCard
 import com.example.smtpmonitoreo.ui.components.KpiCard
 import com.example.smtpmonitoreo.ui.components.ListCard
 import com.example.smtpmonitoreo.ui.components.SectionLabel
 import com.example.smtpmonitoreo.ui.components.StatusPill
 import com.example.smtpmonitoreo.ui.theme.*
-import com.example.smtpmonitoreo.ui.components.ActionButton
 
 // ------------------------------------------------------------------
-// TAB 2: MONITOREO TÉCNICO Y LOGS
+// TAB 3: MONITOREO TÉCNICO Y LOGS
 // ------------------------------------------------------------------
 @Composable
 internal fun SistemaTab(
@@ -47,51 +48,62 @@ internal fun SistemaTab(
 ) {
     val health = state.health
 
-    SectionLabel("ESTADO DEL SISTEMA", RoleAdminColor)
+    SectionLabel("Estado del sistema")
     Spacer(modifier = Modifier.height(10.dp))
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Max),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         KpiCard(
-            title = "Usuarios Activos",
+            title = "Usuarios activos",
             value = "${health.activeUsers}/${health.totalUsers}",
             icon = Icons.Default.People,
-            accentColor = RoleAdminColor,
-            modifier = Modifier.weight(1f)
+            accentColor = SignalPrimary,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
         )
         KpiCard(
-            title = "Unidades en Ruta",
+            title = "Unidades en ruta",
             value = "${health.unitsTransmitting}/${health.totalUnits}",
             icon = Icons.Default.DirectionsBus,
-            accentColor = CyberEmerald,
-            modifier = Modifier.weight(1f)
+            accentColor = StatusOk,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
         )
         KpiCard(
-            title = "Reportes Abiertos",
+            title = "Reportes abiertos",
             value = "${health.openIncidents}",
             icon = Icons.Default.ReportProblem,
-            accentColor = CyberRose,
-            modifier = Modifier.weight(1f)
+            accentColor = StatusWarn,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
         )
     }
 
     Spacer(modifier = Modifier.height(8.dp))
     Text(
         text = "Cuentas suspendidas: ${health.suspendedUsers} · Errores en el registro: ${health.errorLogs}",
-        fontSize = 11.sp,
+        fontSize = 12.sp,
         color = TextSecondary
     )
 
+    Spacer(modifier = Modifier.height(24.dp))
+
+    SectionLabel("Cuentas por rol")
+    Spacer(modifier = Modifier.height(12.dp))
+    CountBars(items = health.usersByRole, color = SignalPrimary)
+
+    Spacer(modifier = Modifier.height(20.dp))
+    HorizontalDivider(color = CyberBorder.copy(alpha = 0.5f))
     Spacer(modifier = Modifier.height(20.dp))
 
-    SectionLabel("CUENTAS POR ROL", RoleAdminColor)
-    Spacer(modifier = Modifier.height(8.dp))
-    FormCard { CountBars(items = health.usersByRole, color = RoleAdminColor) }
-    Spacer(modifier = Modifier.height(20.dp))
-
-    SectionLabel("REGISTRO DE EVENTOS (LOGS)", CyberCyan)
+    SectionLabel("Registro de eventos (logs)")
     Spacer(modifier = Modifier.height(10.dp))
 
     Row(
@@ -101,7 +113,7 @@ internal fun SistemaTab(
         FilterPill(
             label = "Todos",
             selected = state.logFilter == null,
-            color = RoleAdminColor,
+            color = SignalPrimary,
             modifier = Modifier.weight(1f),
             onClick = { onLogFilterSelected(null) }
         )
@@ -121,7 +133,7 @@ internal fun SistemaTab(
     if (state.visibleLogs.isEmpty()) {
         Text(
             text = "No hay eventos con este filtro.",
-            fontSize = 12.sp,
+            fontSize = 13.sp,
             color = TextSecondary,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
@@ -133,38 +145,44 @@ internal fun SistemaTab(
     Text(
         text = "Cada cambio de rol o suspensión que hace un administrador se guarda como evento " +
                 "de auditoría en Firestore (colección logs).",
-        fontSize = 10.sp,
+        fontSize = 12.sp,
         color = TextMuted
     )
 
     // Solo en builds de depuración
     if (BuildConfig.DEMO_MODE) {
         Spacer(modifier = Modifier.height(24.dp))
-        SectionLabel("HERRAMIENTAS DE DEPURACIÓN (SOLO DEBUG)")
+        SectionLabel("Herramientas de depuración (solo debug)")
         Spacer(modifier = Modifier.height(10.dp))
 
         ActionButton(
-            text = "CARGAR DATOS DE EJEMPLO EN FIRESTORE",
-            color = RoleAdminColor,
+            text = "Cargar datos de ejemplo en Firestore",
+            color = SignalPrimary,
             contentColor = DarkBackground,
             onClick = onSeedDemoData
         )
         Spacer(modifier = Modifier.height(10.dp))
         ActionButton(
-            text = "REGISTRAR ERROR DE PRUEBA (CRASHLYTICS)",
-            color = CyberAmber,
+            text = "Registrar error de prueba (Crashlytics)",
+            color = StatusWarn,
             contentColor = DarkBackground,
             onClick = onTestError
         )
         Spacer(modifier = Modifier.height(10.dp))
         ActionButton(
-            text = "FORZAR CIERRE DE PRUEBA (CRASH)",
-            color = CyberRose,
-            contentColor = TextPrimary,
+            text = "Forzar cierre de prueba (crash)",
+            color = StatusDanger,
+            contentColor = DarkBackground,
             onClick = onTestCrash
         )
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
+        Text(
+            text = "Previsualizar como:",
+            fontSize = 12.sp,
+            color = TextSecondary
+        )
+        Spacer(modifier = Modifier.height(6.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -183,15 +201,15 @@ internal fun SistemaTab(
 @Composable
 private fun LogRow(log: SystemLog) {
     ListCard {
-        androidx.compose.foundation.layout.Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = log.message,
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 color = TextPrimary
             )
             Text(
                 text = "${log.source} · ${DateFormats.dateTime(log.timestamp)}",
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 color = TextSecondary
             )
         }
@@ -208,26 +226,31 @@ private fun PreviewChip(
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .clickable { onClick() },
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
         color = DarkSurfaceVariant,
         border = BorderStroke(1.dp, role.accentColor.copy(alpha = 0.5f))
     ) {
-        Text(
-            text = role.displayName,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            color = role.accentColor,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp)
-        )
+        Box(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
+            contentAlignment = androidx.compose.ui.Alignment.Center
+        ) {
+            Text(
+                text = role.displayName,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = role.accentColor,
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
+        }
     }
 }
 
 private fun logColor(level: LogLevel): Color = when (level) {
-    LogLevel.INFO -> CyberCyan
-    LogLevel.WARN -> CyberAmber
-    LogLevel.ERROR -> CyberRose
+    LogLevel.INFO -> SignalPrimary
+    LogLevel.WARN -> StatusWarn
+    LogLevel.ERROR -> StatusDanger
 }

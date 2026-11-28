@@ -35,6 +35,11 @@ import com.example.smtpmonitoreo.ui.components.BrandPlate
 import com.example.smtpmonitoreo.ui.components.FormCard
 import com.example.smtpmonitoreo.ui.components.NoticeBanner
 import com.example.smtpmonitoreo.ui.theme.*
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 
 @Composable
 fun AuthScreen(viewModel: AuthViewModel) {
@@ -71,7 +76,9 @@ fun AuthScreen(viewModel: AuthViewModel) {
 
         FormCard {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateContentSize(animationSpec = Motion.state()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (uiState.isResetMode) {
@@ -112,7 +119,11 @@ fun AuthScreen(viewModel: AuthViewModel) {
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                AnimatedVisibility(visible = uiState.isRegisterMode) {
+                AnimatedVisibility(
+                    visible = uiState.isRegisterMode,
+                    enter = fadeIn(Motion.enter()),
+                    exit = fadeOut(Motion.exit())
+                ) {
                     Column {
                         FuturisticTextField(
                             value = uiState.fullName,
@@ -195,23 +206,29 @@ fun AuthScreen(viewModel: AuthViewModel) {
                         disabledContentColor = DarkBackground
                     )
                 ) {
-                    if (uiState.isLoading) {
-                        CircularProgressIndicator(
-                            color = DarkBackground,
-                            modifier = Modifier.size(24.dp),
-                            strokeWidth = 2.5.dp
-                        )
-                    } else {
-                        Text(
-                            text = when {
-                                uiState.isResetMode -> "Enviar enlace de recuperación"
-                                uiState.isRegisterMode -> "Crear cuenta en el SMTP"
-                                else -> "Acceder al sistema"
-                            },
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp,
-                            textAlign = TextAlign.Center
-                        )
+                    AnimatedContent(
+                        targetState = uiState.isLoading,
+                        transitionSpec = { fadeIn(Motion.press()) togetherWith fadeOut(Motion.press()) },
+                        label = "submitContent"
+                    ) { loading ->
+                        if (loading) {
+                            CircularProgressIndicator(
+                                color = DarkBackground,
+                                modifier = Modifier.size(24.dp),
+                                strokeWidth = 2.5.dp
+                            )
+                        } else {
+                            Text(
+                                text = when {
+                                    uiState.isResetMode -> "Enviar enlace de recuperación"
+                                    uiState.isRegisterMode -> "Crear cuenta en el SMTP"
+                                    else -> "Acceder al sistema"
+                                },
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 15.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
 

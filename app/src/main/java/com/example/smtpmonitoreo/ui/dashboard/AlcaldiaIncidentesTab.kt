@@ -7,10 +7,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ButtonDefaults.outlinedButtonColors
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,9 +24,12 @@ import com.example.smtpmonitoreo.data.model.IncidentStatus
 import com.example.smtpmonitoreo.domain.DateFormats
 import com.example.smtpmonitoreo.ui.components.ActionButton
 import com.example.smtpmonitoreo.ui.components.AppTextField
+import com.example.smtpmonitoreo.ui.components.FilterPill
 import com.example.smtpmonitoreo.ui.components.FormCard
+import com.example.smtpmonitoreo.ui.components.LinePlate
 import com.example.smtpmonitoreo.ui.components.SectionLabel
 import com.example.smtpmonitoreo.ui.components.StatusPill
+import com.example.smtpmonitoreo.ui.components.routeColor
 import com.example.smtpmonitoreo.ui.theme.*
 
 // ------------------------------------------------------------------
@@ -43,22 +45,22 @@ internal fun IncidentesTab(
     onConfirmResolve: () -> Unit,
     onDismissResolve: () -> Unit
 ) {
-    SectionLabel("REPORTES CIUDADANOS (${state.visibleIncidents.size})", CyberRose)
+    SectionLabel("Reportes ciudadanos (${state.visibleIncidents.size})")
     Spacer(modifier = Modifier.height(10.dp))
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        StatusFilterChip(
+        FilterPill(
             label = "Todos",
             selected = state.incidentFilter == null,
-            color = RoleAlcaldiaColor,
+            color = SignalPrimary,
             modifier = Modifier.weight(1f),
             onClick = { onFilterSelected(null) }
         )
         IncidentStatus.entries.forEach { status ->
-            StatusFilterChip(
+            FilterPill(
                 label = status.label,
                 selected = state.incidentFilter == status,
                 color = incidentColor(status),
@@ -73,16 +75,24 @@ internal fun IncidentesTab(
     if (state.visibleIncidents.isEmpty()) {
         Text(
             text = "No hay reportes con este filtro.",
-            fontSize = 12.sp,
+            fontSize = 13.sp,
             color = TextSecondary
         )
     }
 
     state.visibleIncidents.forEach { incident ->
+        // Color de la placa: el de la ruta oficial de esa línea (si existe)
+        val lineColor = state.routes
+            .firstOrNull { it.lineNumber == incident.lineNumber }
+            ?.colorHex
+            ?.let { routeColor(it) }
+            ?: SignalPrimary
+
         IncidentCard(
             incident = incident,
             onStartReview = { onStartReview(incident) },
-            onAskToResolve = { onAskToResolve(incident) }
+            onAskToResolve = { onAskToResolve(incident) },
+            lineColor = lineColor
         )
         Spacer(modifier = Modifier.height(10.dp))
     }
@@ -102,43 +112,50 @@ internal fun IncidentesTab(
 private fun IncidentCard(
     incident: IncidentReport,
     onStartReview: () -> Unit,
-    onAskToResolve: () -> Unit
+    onAskToResolve: () -> Unit,
+    lineColor: Color = SignalPrimary
 ) {
-    val color = incidentColor(incident.status)
-
-    FormCard(borderColor = color.copy(alpha = 0.4f)) {
+    FormCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "${incident.category.label} | Placa ${incident.vehiclePlate}",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-                val line = if (incident.lineNumber.isBlank()) "" else "Línea ${incident.lineNumber} · "
-                Text(
-                    text = line + DateFormats.dateTime(incident.timestamp),
-                    fontSize = 11.sp,
-                    color = TextSecondary
-                )
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (incident.lineNumber.isNotBlank()) {
+                    LinePlate(line = incident.lineNumber, color = lineColor, compact = true)
+                    Spacer(modifier = Modifier.width(10.dp))
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = incident.category.label,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = "Placa ${incident.vehiclePlate} · ${DateFormats.dateTime(incident.timestamp)}",
+                        fontSize = 12.sp,
+                        color = TextSecondary
+                    )
+                }
             }
             Spacer(modifier = Modifier.width(8.dp))
-            StatusPill(text = incident.status.label, color = color)
+            StatusPill(text = incident.status.label, color = incidentColor(incident.status))
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        Text(text = incident.description, fontSize = 12.sp, color = TextPrimary)
+        Text(text = incident.description, fontSize = 13.sp, color = TextPrimary)
 
         if (incident.resolutionNote.isNotBlank()) {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Resolución: ${incident.resolutionNote}",
-                fontSize = 11.sp,
-                color = CyberEmerald
+                fontSize = 12.sp,
+                color = StatusOk
             )
         }
 
@@ -146,8 +163,8 @@ private fun IncidentCard(
             IncidentStatus.RECIBIDO -> {
                 Spacer(modifier = Modifier.height(12.dp))
                 ActionButton(
-                    text = "TOMAR CASO",
-                    color = CyberAmber,
+                    text = "Tomar caso",
+                    color = StatusWarn,
                     contentColor = DarkBackground,
                     onClick = onStartReview
                 )
@@ -156,8 +173,8 @@ private fun IncidentCard(
             IncidentStatus.EN_REVISION -> {
                 Spacer(modifier = Modifier.height(12.dp))
                 ActionButton(
-                    text = "RESOLVER",
-                    color = CyberEmerald,
+                    text = "Resolver",
+                    color = StatusOk,
                     contentColor = DarkBackground,
                     onClick = onAskToResolve
                 )
@@ -178,13 +195,13 @@ private fun ResolveDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = DarkSurface,
-        shape = RoundedCornerShape(20.dp),
+        containerColor = DarkSurfaceElevated,
+        shape = RoundedCornerShape(16.dp),
         title = {
             Text(
-                text = "RESOLVER REPORTE",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
+                text = "Resolver reporte",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
                 color = TextPrimary
             )
         },
@@ -192,7 +209,7 @@ private fun ResolveDialog(
             Column {
                 Text(
                     text = "${incident.category.label} · Placa ${incident.vehiclePlate}",
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
                     color = TextSecondary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -200,7 +217,6 @@ private fun ResolveDialog(
                     value = note,
                     onValueChange = onNoteChanged,
                     label = "Nota de resolución (obligatoria)",
-                    accent = CyberEmerald,
                     singleLine = false
                 )
             }
@@ -209,24 +225,30 @@ private fun ResolveDialog(
             Button(
                 onClick = onConfirm,
                 enabled = note.isNotBlank(),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CyberEmerald)
+                modifier = Modifier.heightIn(min = 48.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = StatusOk,
+                    contentColor = DarkBackground,
+                    disabledContainerColor = DarkSurfaceVariant,
+                    disabledContentColor = TextMuted
+                )
             ) {
-                Text("RESOLVER", color = DarkBackground, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text("Resolver", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             }
         },
         dismissButton = {
-            OutlinedButton(
+            TextButton(
                 onClick = onDismiss,
-                shape = RoundedCornerShape(10.dp),
-                colors = outlinedButtonColors(contentColor = TextSecondary)
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("CANCELAR", fontSize = 12.sp)
+                Text("Cancelar", color = TextSecondary, fontSize = 14.sp)
             }
         }
     )
 }
 
+// Versión anterior del chip de filtro: ya no se usa (ahora se usa FilterPill), se conserva sin cambios.
 @Composable
 private fun StatusFilterChip(
     label: String,

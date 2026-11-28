@@ -116,8 +116,8 @@ fun SmtpMapView(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .border(1.dp, CyberBorder, RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .border(1.dp, CyberBorder, RoundedCornerShape(16.dp))
     ) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -135,13 +135,14 @@ fun SmtpMapView(
             }
         )
 
+        val liveCount = units.count { it.isTransmitting }
         Surface(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(12.dp),
-            shape = RoundedCornerShape(10.dp),
-            color = DarkBackground.copy(alpha = 0.85f),
-            border = BorderStroke(1.dp, CyberCyan.copy(alpha = 0.5f))
+            shape = RoundedCornerShape(8.dp),
+            color = DarkBackground.copy(alpha = 0.88f),
+            border = BorderStroke(1.dp, CyberBorder)
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -151,13 +152,13 @@ fun SmtpMapView(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(CyberEmerald)
+                        .background(if (liveCount > 0) StatusOk else TextMuted)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "LA PAZ EN VIVO · ${units.count { it.isTransmitting }} UNIDADES",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
+                    text = "La Paz en vivo · $liveCount ${if (liveCount == 1) "unidad" else "unidades"}",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = TextPrimary
                 )
             }
@@ -241,20 +242,35 @@ private fun MapView.render(
             .getOrDefault(CyberCyan.toArgb())
         val highlighted = route.id == highlightedRouteId
         val dimmed = highlightedRouteId != null && !highlighted
+        val geoPoints = points.map { GeoPoint(it.first, it.second) }
+
+        // Contorno oscuro bajo la ruta resaltada: la separa de las calles del mapa
+        if (highlighted) {
+            overlays.add(
+                Polyline().apply {
+                    setPoints(geoPoints)
+                    outlinePaint.color = ColorUtils.setAlphaComponent(DarkBackground.toArgb(), 200)
+                    outlinePaint.strokeWidth = 9f * density
+                    outlinePaint.strokeCap = Paint.Cap.ROUND
+                    outlinePaint.strokeJoin = Paint.Join.ROUND
+                }
+            )
+        }
 
         overlays.add(
             Polyline().apply {
-                setPoints(points.map { GeoPoint(it.first, it.second) })
+                setPoints(geoPoints)
                 outlinePaint.color = ColorUtils.setAlphaComponent(
                     base,
                     when {
-                        dimmed -> 70
+                        dimmed -> 60
                         highlighted -> 255
-                        else -> 170
+                        else -> 180
                     }
                 )
-                outlinePaint.strokeWidth = (if (highlighted) 5f else 3f) * density
+                outlinePaint.strokeWidth = (if (highlighted) 5f else 3.5f) * density
                 outlinePaint.strokeCap = Paint.Cap.ROUND
+                outlinePaint.strokeJoin = Paint.Join.ROUND
             }
         )
     }
@@ -272,17 +288,27 @@ private fun MapView.render(
         )
     }
 
+    // Color de cada línea: el de su ruta oficial (igual que la placa de línea)
+    val colorByLine: Map<String, Int?> = routes.associate { route ->
+        route.lineNumber to runCatching { android.graphics.Color.parseColor(route.colorHex) }.getOrNull()
+    }
+
     // Unidades: las que transmiten y, si se pidió, la seleccionada aunque esté detenida
     units
         .filter { it.isTransmitting || it.id == selectedId }
         .forEach { unit ->
+            val color = if (unit.isTransmitting) {
+                colorByLine[unit.lineNumber] ?: unitColor(unit)
+            } else {
+                unitColor(unit)
+            }
             overlays.add(
                 Marker(map).apply {
                     position = GeoPoint(unit.latitude, unit.longitude)
                     icon = MarkerIcons.get(
                         context,
                         lineLabel(unit.lineNumber),
-                        unitColor(unit),
+                        color,
                         selected = unit.id == selectedId
                     )
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)

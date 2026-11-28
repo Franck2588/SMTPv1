@@ -1,17 +1,22 @@
 package com.example.smtpmonitoreo.ui.dashboard
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -19,29 +24,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.smtpmonitoreo.data.model.UserAccount
 import com.example.smtpmonitoreo.data.model.UserRole
+import com.example.smtpmonitoreo.ui.components.ConnectionBanner
 import com.example.smtpmonitoreo.ui.components.CountBars
 import com.example.smtpmonitoreo.ui.components.DashboardTopBar
 import com.example.smtpmonitoreo.ui.components.DropdownSelector
-import com.example.smtpmonitoreo.ui.components.FormCard
-import com.example.smtpmonitoreo.ui.components.ConnectionBanner
 import com.example.smtpmonitoreo.ui.components.NoticeBanner
 import com.example.smtpmonitoreo.ui.components.SectionLabel
-import com.example.smtpmonitoreo.ui.components.SegmentedTabItem
 import com.example.smtpmonitoreo.ui.components.SmtpMapView
 import com.example.smtpmonitoreo.ui.theme.*
 import org.koin.compose.viewmodel.koinViewModel
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 
 private data class TabSpec(val tab: AlcaldiaTab, val label: String, val icon: ImageVector)
 
 private val alcaldiaTabs = listOf(
     TabSpec(AlcaldiaTab.SUPERVISION, "Supervisión", Icons.Default.Map),
-    TabSpec(AlcaldiaTab.GESTION, "Rutas y Unidades", Icons.Default.EditRoad),
+    TabSpec(AlcaldiaTab.GESTION, "Gestión", Icons.Default.EditRoad),
     TabSpec(AlcaldiaTab.INCIDENTES, "Incidentes", Icons.Default.ReportProblem),
     TabSpec(AlcaldiaTab.FISCALIZACION, "Fiscalización", Icons.Default.AssignmentLate)
 )
@@ -65,79 +75,118 @@ fun AlcaldiaDashboard(
             onLogout = onLogout
         )
 
-        // Banner de Conectividad (RNF-18) — se hace real en el bloque de conectividad
+        // Banner de Conectividad (RNF-18)
         ConnectionBanner()
-
-        // Tabs de Control Municipal (desplazables: 4 no caben repartidas)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 10.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(DarkSurfaceVariant)
-                .horizontalScroll(rememberScrollState())
-                .padding(4.dp)
-        ) {
-            alcaldiaTabs.forEach { spec ->
-                SegmentedTabItem(
-                    text = spec.label,
-                    icon = spec.icon,
-                    selected = state.tab == spec.tab,
-                    accentColor = RoleAlcaldiaColor,
-                    horizontalPadding = 14.dp,
-                    onClick = { viewModel.onTabSelected(spec.tab) }
-                )
-            }
-        }
 
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .navigationBarsPadding()
+                .weight(1f)
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 10.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
-            state.notice?.let { notice ->
-                NoticeBanner(
-                    text = notice.text,
-                    color = if (notice.isError) CyberRose else CyberEmerald
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+            AnimatedContent(
+                targetState = state.notice,
+                modifier = Modifier.fillMaxWidth(),
+                transitionSpec = { fadeIn(Motion.enter()) togetherWith fadeOut(Motion.exit()) },
+                label = "notice"
+            ) { notice ->
+                if (notice != null) {
+                    Column {
+                        NoticeBanner(
+                            text = notice.text,
+                            color = if (notice.isError) StatusDanger else StatusOk
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+                }
             }
 
-            when (state.tab) {
-                AlcaldiaTab.SUPERVISION -> SupervisionTab(
-                    state = state,
-                    onLineFilterSelected = viewModel::onLineFilterSelected
-                )
+            AnimatedContent(
+                targetState = state.tab,
+                modifier = Modifier.fillMaxWidth(),
+                transitionSpec = { fadeIn(Motion.state()) togetherWith fadeOut(Motion.exit()) },
+                label = "alcaldiaTab"
+            ) { tab ->
+                Column {
+                    when (tab) {
+                        AlcaldiaTab.SUPERVISION -> SupervisionTab(
+                            state = state,
+                            onLineFilterSelected = viewModel::onLineFilterSelected
+                        )
 
-                AlcaldiaTab.GESTION -> GestionTab(
-                    state = state,
-                    onRouteDraftChanged = viewModel::onRouteDraftChanged,
-                    onSaveRoute = viewModel::saveRoute,
-                    onUnitDraftChanged = viewModel::onUnitDraftChanged,
-                    onSaveUnit = viewModel::saveUnit
-                )
+                        AlcaldiaTab.GESTION -> GestionTab(
+                            state = state,
+                            onRouteDraftChanged = viewModel::onRouteDraftChanged,
+                            onSaveRoute = viewModel::saveRoute,
+                            onUnitDraftChanged = viewModel::onUnitDraftChanged,
+                            onSaveUnit = viewModel::saveUnit
+                        )
 
-                AlcaldiaTab.INCIDENTES -> IncidentesTab(
-                    state = state,
-                    onFilterSelected = viewModel::onIncidentFilterSelected,
-                    onStartReview = viewModel::startReview,
-                    onAskToResolve = viewModel::askToResolve,
-                    onNoteChanged = viewModel::onResolutionNoteChanged,
-                    onConfirmResolve = viewModel::confirmResolve,
-                    onDismissResolve = viewModel::dismissResolve
-                )
+                        AlcaldiaTab.INCIDENTES -> IncidentesTab(
+                            state = state,
+                            onFilterSelected = viewModel::onIncidentFilterSelected,
+                            onStartReview = viewModel::startReview,
+                            onAskToResolve = viewModel::askToResolve,
+                            onNoteChanged = viewModel::onResolutionNoteChanged,
+                            onConfirmResolve = viewModel::confirmResolve,
+                            onDismissResolve = viewModel::dismissResolve
+                        )
 
-                AlcaldiaTab.FISCALIZACION -> FiscalizacionTab(
-                    state = state,
-                    onDraftChanged = viewModel::onInfractionDraftChanged,
-                    onSave = viewModel::saveInfraction,
-                    onMarkPaid = viewModel::markInfractionPaid
-                )
+                        AlcaldiaTab.FISCALIZACION -> FiscalizacionTab(
+                            state = state,
+                            onDraftChanged = viewModel::onInfractionDraftChanged,
+                            onSave = viewModel::saveInfraction,
+                            onMarkPaid = viewModel::markInfractionPaid
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
+        }
+
+        AlcaldiaBottomBar(
+            selected = state.tab,
+            onSelect = viewModel::onTabSelected
+        )
+    }
+}
+
+/** Navegación principal abajo, al alcance del pulgar. El acento es el del rol Alcaldía. */
+@Composable
+private fun AlcaldiaBottomBar(
+    selected: AlcaldiaTab,
+    onSelect: (AlcaldiaTab) -> Unit
+) {
+    Column {
+        HorizontalDivider(color = CyberBorder)
+        NavigationBar(
+            containerColor = DarkSurface,
+            tonalElevation = 0.dp
+        ) {
+            alcaldiaTabs.forEach { spec ->
+                NavigationBarItem(
+                    selected = selected == spec.tab,
+                    onClick = { onSelect(spec.tab) },
+                    icon = { Icon(imageVector = spec.icon, contentDescription = null) },
+                    label = {
+                        Text(
+                            text = spec.label,
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = RoleAlcaldiaColor,
+                        selectedTextColor = RoleAlcaldiaColor,
+                        indicatorColor = RoleAlcaldiaColor.copy(alpha = 0.16f),
+                        unselectedIconColor = TextSecondary,
+                        unselectedTextColor = TextSecondary
+                    )
+                )
+            }
         }
     }
 }
@@ -150,11 +199,17 @@ internal fun SupervisionTab(
     state: AlcaldiaUiState,
     onLineFilterSelected: (String) -> Unit
 ) {
-    SectionLabel("MAPA GENERAL DE MUNICIPALIDAD LA PAZ", RoleAlcaldiaColor)
-    Spacer(modifier = Modifier.height(10.dp))
+    // Resumen: tres indicadores en una sola franja
+    KpiStrip(
+        activeUnits = state.stats.activeUnits,
+        routes = state.routes.size,
+        incidentsToday = state.stats.incidentsToday
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
 
     DropdownSelector(
-        value = "LÍNEA: ${state.lineFilter ?: ALL_LINES}",
+        value = "Línea: ${state.lineFilter ?: ALL_LINES}",
         options = state.lineOptions,
         onSelect = onLineFilterSelected
     )
@@ -166,63 +221,125 @@ internal fun SupervisionTab(
         routes = state.routes,
         modifier = Modifier
             .fillMaxWidth()
-            .height(280.dp)
+            .height(300.dp)
     )
 
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(24.dp))
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        KpiCard(
-            title = "Unidades Activas",
-            count = "${state.stats.activeUnits}",
-            icon = Icons.Default.DirectionsBus,
-            accentColor = RoleAlcaldiaColor,
-            modifier = Modifier.weight(1f)
-        )
-        KpiCard(
-            title = "Rutas Oficiales",
-            count = "${state.routes.size}",
-            icon = Icons.Default.AltRoute,
-            accentColor = CyberCyan,
-            modifier = Modifier.weight(1f)
-        )
-        KpiCard(
-            title = "Reportes Hoy",
-            count = "${state.stats.incidentsToday}",
-            icon = Icons.Default.Warning,
-            accentColor = CyberRose,
-            modifier = Modifier.weight(1f)
-        )
-    }
+    // Estadísticas: secciones separadas por divisores, sin cajas
+    SectionLabel("Incidencias por categoría")
+    Spacer(modifier = Modifier.height(12.dp))
+    CountBars(items = state.stats.incidentsByCategory, color = StatusDanger)
 
+    SectionDivider()
+
+    SectionLabel("Líneas críticas (más incidencias)")
+    Spacer(modifier = Modifier.height(12.dp))
+    CountBars(items = state.stats.incidentsByLine, color = StatusWarn)
+
+    SectionDivider()
+
+    SectionLabel("Frecuencia: unidades activas por línea")
+    Spacer(modifier = Modifier.height(12.dp))
+    CountBars(
+        items = state.stats.activeUnitsByLine,
+        color = SignalPrimary,
+        emptyText = "No hay unidades transmitiendo."
+    )
+}
+
+@Composable
+private fun SectionDivider() {
     Spacer(modifier = Modifier.height(20.dp))
+    HorizontalDivider(color = CyberBorder.copy(alpha = 0.5f))
+    Spacer(modifier = Modifier.height(20.dp))
+}
 
-    SectionLabel("INCIDENCIAS POR CATEGORÍA", CyberRose)
-    Spacer(modifier = Modifier.height(8.dp))
-    FormCard { CountBars(items = state.stats.incidentsByCategory, color = CyberRose) }
+/** Tres indicadores en una franja, separados por divisores. */
+@Composable
+private fun KpiStrip(
+    activeUnits: Int,
+    routes: Int,
+    incidentsToday: Int
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = DarkSurface,
+        border = BorderStroke(1.dp, CyberBorder.copy(alpha = 0.5f))
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(vertical = 14.dp)
+                .height(IntrinsicSize.Min)
+        ) {
+            KpiCell(
+                title = "Unidades activas",
+                value = "$activeUnits",
+                icon = Icons.Default.DirectionsBus,
+                accentColor = StatusOk,
+                modifier = Modifier.weight(1f)
+            )
+            VerticalDivider(color = CyberBorder.copy(alpha = 0.5f))
+            KpiCell(
+                title = "Rutas oficiales",
+                value = "$routes",
+                icon = Icons.Default.AltRoute,
+                accentColor = SignalPrimary,
+                modifier = Modifier.weight(1f)
+            )
+            VerticalDivider(color = CyberBorder.copy(alpha = 0.5f))
+            KpiCell(
+                title = "Reportes hoy",
+                value = "$incidentsToday",
+                icon = Icons.Default.Warning,
+                accentColor = StatusWarn,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
 
-    Spacer(modifier = Modifier.height(16.dp))
-
-    SectionLabel("LÍNEAS CRÍTICAS (MÁS INCIDENCIAS)", CyberAmber)
-    Spacer(modifier = Modifier.height(8.dp))
-    FormCard { CountBars(items = state.stats.incidentsByLine, color = CyberAmber) }
-
-    Spacer(modifier = Modifier.height(16.dp))
-
-    SectionLabel("FRECUENCIA: UNIDADES ACTIVAS POR LÍNEA", CyberCyan)
-    Spacer(modifier = Modifier.height(8.dp))
-    FormCard {
-        CountBars(
-            items = state.stats.activeUnitsByLine,
-            color = CyberCyan,
-            emptyText = "No hay unidades transmitiendo."
+@Composable
+private fun KpiCell(
+    title: String,
+    value: String,
+    icon: ImageVector,
+    accentColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .padding(horizontal = 8.dp)
+            .semantics(mergeDescendants = true) { },   // TalkBack lo lee como un solo dato
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,   // el título ya describe el indicador
+            tint = accentColor,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = value,
+            fontFamily = SmtpNumeric,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold,
+            color = TextPrimary
+        )
+        Text(
+            text = title,
+            fontSize = 11.sp,
+            color = TextSecondary,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
 
+// Versión anterior de la tarjeta de indicador: ya no se usa, se conserva sin cambios.
 @Composable
 private fun KpiCard(
     title: String,

@@ -41,6 +41,20 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.smtpmonitoreo.ui.components.LinePlate
 import com.example.smtpmonitoreo.ui.components.routeColor
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.example.smtpmonitoreo.ui.components.ActionButton
+import com.example.smtpmonitoreo.ui.components.FormCard
+import com.example.smtpmonitoreo.ui.components.FormError
+import com.example.smtpmonitoreo.ui.components.ListCard
+import com.example.smtpmonitoreo.ui.components.NoticeBanner
+import com.example.smtpmonitoreo.ui.components.StatusPill
+import com.example.smtpmonitoreo.ui.components.AppTextField
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 
 @Composable
 fun PasajeroDashboard(
@@ -64,12 +78,15 @@ fun PasajeroDashboard(
         // Banner de Conectividad (RNF-18)
         ConnectionBanner()
 
-        Box(
+        AnimatedContent(
+            targetState = state.tab,
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
-        ) {
-            when (state.tab) {
+                .fillMaxWidth(),
+            transitionSpec = { fadeIn(Motion.state()) togetherWith fadeOut(Motion.exit()) },
+            label = "pasajeroTab"
+        ) { tab ->
+            when (tab) {
                 PasajeroTab.MAPA -> MapaTab(
                     state = state,
                     onUnitSelected = viewModel::onUnitSelected,
@@ -313,122 +330,127 @@ private fun RutasTab(
     onDestinationSelected: (String) -> Unit,
     onSearch: () -> Unit
 ) {
-    SectionLabel("BUSCADOR DE RUTAS PACEÑAS", CyberCyan)
+    SectionLabel("Buscar ruta", TextSecondary)
     Spacer(modifier = Modifier.height(12.dp))
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, CyberBorder, RoundedCornerShape(18.dp)),
-        shape = RoundedCornerShape(18.dp),
-        color = DarkSurface
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text("Punto de Origen (tu parada)", fontSize = 12.sp, color = TextSecondary)
-            Spacer(modifier = Modifier.height(6.dp))
-            DropdownSelector(
-                value = state.origin,
-                options = LaPazPlaces.names,
-                onSelect = onOriginSelected
-            )
+    FormCard {
+        Text("Punto de origen (tu parada)", fontSize = 12.sp, color = TextSecondary)
+        Spacer(modifier = Modifier.height(6.dp))
+        DropdownSelector(
+            value = state.origin,
+            options = LaPazPlaces.names,
+            onSelect = onOriginSelected
+        )
 
-            Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
-            Text("Punto de Destino", fontSize = 12.sp, color = TextSecondary)
-            Spacer(modifier = Modifier.height(6.dp))
-            DropdownSelector(
-                value = state.destination,
-                options = LaPazPlaces.names,
-                onSelect = onDestinationSelected
-            )
+        Text("Punto de destino", fontSize = 12.sp, color = TextSecondary)
+        Spacer(modifier = Modifier.height(6.dp))
+        DropdownSelector(
+            value = state.destination,
+            options = LaPazPlaces.names,
+            onSelect = onDestinationSelected
+        )
 
-            Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-            Button(
-                onClick = onSearch,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CyberCyan)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Buscar",
-                    tint = DarkBackground,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "ENCONTRAR MINIBÚS / RUTA",
-                    color = DarkBackground,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
-                )
-            }
-        }
-    }
-
-    Spacer(modifier = Modifier.height(20.dp))
-
-    state.searchMessage?.let { message ->
-        Text(
-            text = message,
-            fontSize = 12.sp,
-            color = CyberAmber,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
+        ActionButton(
+            text = "Buscar minibús o ruta",
+            color = SignalPrimary,
+            contentColor = DarkBackground,
+            onClick = onSearch
         )
     }
 
+    Spacer(modifier = Modifier.height(16.dp))
+
+    state.searchMessage?.let { message ->
+        NoticeBanner(text = message, color = StatusWarn)
+        Spacer(modifier = Modifier.height(12.dp))
+    }
+
     state.searchResult?.let { result ->
-        SectionLabel("RUTA RECOMENDADA", CyberEmerald)
+        SectionLabel("Ruta recomendada", TextSecondary)
         Spacer(modifier = Modifier.height(8.dp))
 
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, CyberEmerald.copy(alpha = 0.5f), RoundedCornerShape(16.dp)),
-            shape = RoundedCornerShape(16.dp),
-            color = DarkSurface
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+        FormCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LinePlate(
+                    line = result.route.lineNumber,
+                    color = routeColor(result.route.colorHex)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = result.route.name,
+                    fontSize = 13.sp,
+                    color = TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Bs ${"%.2f".format(result.route.tariffBs)}",
+                    fontFamily = SmtpNumeric,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 22.sp,
+                    color = TextPrimary
+                )
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+            Text(
+                text = "Tu recorrido · ${result.stopsInOrder.size} paradas",
+                fontSize = 12.sp,
+                color = TextSecondary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Paradas en orden: origen en verde y destino en rojo, igual que los puntos A y B del mapa
+            val stops = result.stopsInOrder
+            stops.forEachIndexed { index, stop ->
+                val isEdge = index == 0 || index == stops.lastIndex
+                val dotColor = when (index) {
+                    0 -> StatusOk
+                    stops.lastIndex -> StatusDanger
+                    else -> TextMuted
+                }
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .clip(CircleShape)
+                            .background(dotColor)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = result.route.name,
+                        text = stop,
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
+                        fontWeight = if (isEdge) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (isEdge) TextPrimary else TextSecondary,
                         modifier = Modifier.weight(1f)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Bs ${"%.2f".format(result.route.tariffBs)}",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = CyberEmerald
-                    )
+                    if (isEdge) {
+                        Text(
+                            text = if (index == 0) "Origen" else "Destino",
+                            fontSize = 11.sp,
+                            color = TextMuted
+                        )
+                    }
                 }
-
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    text = "Tu recorrido (${result.stopsInOrder.size} paradas): " +
-                            result.stopsInOrder.joinToString(" ➔ "),
-                    fontSize = 12.sp,
-                    color = TextSecondary
-                )
             }
         }
         Spacer(modifier = Modifier.height(12.dp))
 
         val pins = remember(state.origin, state.destination) {
             listOfNotNull(
-                LaPazPlaces.find(state.origin)?.let { MapPin("A", it.first, it.second, CyberEmerald.toArgb()) },
-                LaPazPlaces.find(state.destination)?.let { MapPin("B", it.first, it.second, CyberRose.toArgb()) }
+                LaPazPlaces.find(state.origin)?.let { MapPin("A", it.first, it.second, StatusOk.toArgb()) },
+                LaPazPlaces.find(state.destination)?.let { MapPin("B", it.first, it.second, StatusDanger.toArgb()) }
             )
         }
         SmtpMapView(
@@ -438,11 +460,10 @@ private fun RutasTab(
             pins = pins,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(240.dp)
+                .height(260.dp)
         )
     }
 }
-
 // ------------------------------------------------------------------
 // TAB 3: REPORTAR INCIDENTE (RF-18, RF-19)
 // ------------------------------------------------------------------
@@ -454,126 +475,95 @@ private fun ReportarTab(
     onDescriptionChanged: (String) -> Unit,
     onSubmit: () -> Unit
 ) {
-    SectionLabel("FORMULARIO DE DENUNCIA E INCIDENTES", CyberRose)
+    SectionLabel("Reportar un incidente", TextSecondary)
     Spacer(modifier = Modifier.height(12.dp))
 
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, CyberRose.copy(alpha = 0.4f), RoundedCornerShape(18.dp)),
-        shape = RoundedCornerShape(18.dp),
-        color = DarkSurface
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text("Tipo de Incidente", fontSize = 12.sp, color = TextSecondary)
-            Spacer(modifier = Modifier.height(6.dp))
-            DropdownSelector(
-                value = state.reportCategory.label,
-                options = IncidentCategory.entries.map { it.label },
-                onSelect = { label ->
-                    IncidentCategory.entries.firstOrNull { it.label == label }
-                        ?.let(onCategorySelected)
-                }
+    FormCard {
+        Text("Tipo de incidente", fontSize = 12.sp, color = TextSecondary)
+        Spacer(modifier = Modifier.height(6.dp))
+        DropdownSelector(
+            value = state.reportCategory.label,
+            options = IncidentCategory.entries.map { it.label },
+            onSelect = { label ->
+                IncidentCategory.entries.firstOrNull { it.label == label }
+                    ?.let(onCategorySelected)
+            }
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        AppTextField(
+            value = state.reportPlate,
+            onValueChange = onPlateChanged,
+            label = "Placa del minibús (ej: 4521-FGH)"
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        AppTextField(
+            value = state.reportDescription,
+            onValueChange = onDescriptionChanged,
+            label = "Descripción del incidente",
+            singleLine = false
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = onSubmit,
+            enabled = !state.isSending,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = SignalPrimary,
+                contentColor = DarkBackground,
+                // Mientras se envía el botón sigue visible, con el indicador de progreso
+                disabledContainerColor = SignalPrimary.copy(alpha = 0.7f),
+                disabledContentColor = DarkBackground
             )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OutlinedTextField(
-                value = state.reportPlate,
-                onValueChange = onPlateChanged,
-                label = { Text("Placa del Minibús (Ej: 4521-FGH)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = CyberRose,
-                    unfocusedBorderColor = CyberBorder
+        ) {
+            if (state.isSending) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = DarkBackground
                 )
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OutlinedTextField(
-                value = state.reportDescription,
-                onValueChange = onDescriptionChanged,
-                label = { Text("Descripción del incidente") },
-                maxLines = 4,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(110.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = CyberRose,
-                    unfocusedBorderColor = CyberBorder
+            } else {
+                Text(
+                    text = "Enviar denuncia a la Alcaldía",
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp
                 )
-            )
+            }
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
+        FormError(state.reportError)
 
-            Button(
-                onClick = onSubmit,
-                enabled = !state.isSending,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CyberRose)
-            ) {
-                if (state.isSending) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = TextPrimary
-                    )
+        if (state.reportSent) {
+            Spacer(modifier = Modifier.height(10.dp))
+            NoticeBanner(
+                text = if (state.reportQueued) {
+                    "Sin conexión: tu reporte se enviará automáticamente al recuperar la señal."
                 } else {
-                    Text(
-                        text = "ENVIAR DENUNCIA A LA ALCALDÍA",
-                        color = TextPrimary,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
-                    )
-                }
-            }
-
-            state.reportError?.let { error ->
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    text = error,
-                    fontSize = 12.sp,
-                    color = CyberRose,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-
-            if (state.reportSent) {
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    text = if (state.reportQueued) {
-                        "Sin conexión: tu reporte se enviará automáticamente al recuperar la señal."
-                    } else {
-                        "¡Reporte enviado exitosamente a la Alcaldía!"
-                    },
-                    fontSize = 12.sp,
-                    color = if (state.reportQueued) CyberAmber else CyberEmerald,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+                    "¡Reporte enviado exitosamente a la Alcaldía!"
+                },
+                color = if (state.reportQueued) StatusWarn else StatusOk
+            )
         }
     }
 
     Spacer(modifier = Modifier.height(20.dp))
 
     // Historial de reportes del usuario (RF-19)
-    SectionLabel("MIS REPORTES (${state.myIncidents.size})", TextSecondary)
+    SectionLabel("Mis reportes (${state.myIncidents.size})", TextSecondary)
     Spacer(modifier = Modifier.height(10.dp))
 
     if (state.myIncidents.isEmpty()) {
         Text(
             text = "Aún no has enviado reportes.",
-            fontSize = 12.sp,
+            fontSize = 13.sp,
             color = TextSecondary
         )
     } else {
@@ -583,49 +573,24 @@ private fun ReportarTab(
 
 @Composable
 private fun IncidentRow(incident: IncidentReport) {
-    val statusColor = incidentStatusColor(incident.status)
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .border(1.dp, CyberBorder, RoundedCornerShape(14.dp)),
-        shape = RoundedCornerShape(14.dp),
-        color = DarkSurface
-    ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "${incident.category.label} | Placa: ${incident.vehiclePlate}",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-                Text(
-                    text = incident.description,
-                    fontSize = 11.sp,
-                    color = TextSecondary,
-                    maxLines = 1
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = statusColor.copy(alpha = 0.2f)
-            ) {
-                Text(
-                    text = incident.status.label,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = statusColor,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                )
-            }
+    ListCard {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "${incident.category.label} · ${incident.vehiclePlate}",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = TextPrimary
+            )
+            Text(
+                text = incident.description,
+                fontSize = 12.sp,
+                color = TextSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
+        Spacer(modifier = Modifier.width(8.dp))
+        StatusPill(text = incident.status.label, color = incidentStatusColor(incident.status))
     }
 }
 
@@ -639,9 +604,10 @@ private fun incidentStatusColor(status: IncidentStatus): Color = when (status) {
 private fun SectionLabel(text: String, color: Color) {
     Text(
         text = text,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
+        modifier = Modifier.semantics { heading() },
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
         color = color,
-        letterSpacing = 1.2.sp
+        letterSpacing = 0.4.sp
     )
 }

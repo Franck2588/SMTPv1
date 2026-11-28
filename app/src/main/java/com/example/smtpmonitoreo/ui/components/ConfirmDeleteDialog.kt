@@ -1,8 +1,8 @@
 package com.example.smtpmonitoreo.ui.components
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,8 +12,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,33 +31,40 @@ fun ConfirmDeleteDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = DarkSurface,
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.border(1.dp, CyberRose, RoundedCornerShape(20.dp)),
+        containerColor = DarkSurfaceElevated,
+        shape = RoundedCornerShape(16.dp),
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.DeleteForever, contentDescription = null, tint = CyberRose, modifier = Modifier.size(24.dp))
+                Icon(
+                    imageVector = Icons.Default.DeleteForever,
+                    contentDescription = null,
+                    tint = StatusDanger,
+                    modifier = Modifier.size(24.dp)
+                )
                 Spacer(modifier = Modifier.width(10.dp))
-                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
             }
         },
-        text = { Text(message, fontSize = 13.sp, color = TextSecondary) },
+        text = { Text(message, fontSize = 14.sp, color = TextSecondary) },
         confirmButton = {
             Button(
                 onClick = onConfirm,
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CyberRose)
+                modifier = Modifier.heightIn(min = 48.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = StatusDanger,
+                    contentColor = DarkBackground
+                )
             ) {
-                Text("ELIMINAR", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text("Eliminar", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             }
         },
         dismissButton = {
-            OutlinedButton(
+            TextButton(
                 onClick = onDismiss,
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = TextSecondary)
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("CANCELAR", fontSize = 12.sp)
+                Text("Cancelar", color = TextSecondary, fontSize = 14.sp)
             }
         }
     )

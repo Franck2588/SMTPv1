@@ -31,6 +31,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.smtpmonitoreo.domain.ConnectionState
 import com.example.smtpmonitoreo.ui.theme.*
 import org.koin.compose.viewmodel.koinViewModel
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 
 /** Banner con el estado real de la conexión (RNF-18). Va debajo de la barra superior. */
 @Composable
@@ -46,8 +48,8 @@ fun NetworkStatusBanner(
 ) {
     AnimatedVisibility(
         visible = state != ConnectionState.ONLINE,
-        enter = expandVertically(),
-        exit = shrinkVertically()
+        enter = expandVertically(Motion.enter()) + fadeIn(Motion.enter()),
+        exit = shrinkVertically(Motion.exit()) + fadeOut(Motion.exit())
     ) {
         val offline = state == ConnectionState.OFFLINE
         val color = if (offline) StatusWarn else StatusOk

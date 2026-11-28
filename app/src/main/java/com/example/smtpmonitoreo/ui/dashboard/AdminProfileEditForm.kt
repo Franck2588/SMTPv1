@@ -29,19 +29,19 @@ internal fun ProfileEditForm(
 ) {
     FormCard(
         modifier = Modifier.padding(vertical = 4.dp),
-        borderColor = RoleAdminColor.copy(alpha = 0.5f)
+        borderColor = SignalPrimary.copy(alpha = 0.5f)
     ) {
-        SectionLabel("EDITANDO DATOS DE LA CUENTA", RoleAdminColor)
+        SectionLabel("Editando datos de la cuenta")
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = account.email,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
             color = TextPrimary
         )
         Text(
             text = "El correo no se puede cambiar: es el acceso de la cuenta y enlaza sus reportes.",
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             color = TextSecondary
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -49,15 +49,13 @@ internal fun ProfileEditForm(
         AppTextField(
             value = draft.fullName,
             onValueChange = { onChange(draft.copy(fullName = it.take(60))) },
-            label = "Nombre completo",
-            accent = RoleAdminColor
+            label = "Nombre completo"
         )
         Spacer(modifier = Modifier.height(10.dp))
         AppTextField(
             value = draft.phone,
             onValueChange = { onChange(draft.copy(phone = it.take(15))) },
             label = "Teléfono (opcional)",
-            accent = RoleAdminColor,
             keyboardType = KeyboardType.Phone
         )
 

@@ -44,6 +44,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.smtpmonitoreo.ui.theme.*
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.snap
+import androidx.compose.runtime.key
 
 // Tres formas: chips 8, controles 12, paneles 16
 private val ChipShape = RoundedCornerShape(8.dp)
@@ -73,7 +88,9 @@ fun FormCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(animationSpec = Motion.state()),
         shape = PanelShape,
         color = DarkSurface,
         border = if (borderColor == CyberBorder) hairline() else BorderStroke(1.dp, borderColor)
@@ -107,15 +124,20 @@ fun ListCard(
 
 @Composable
 fun StatusPill(text: String, color: Color) {
+    val animatedColor by animateColorAsState(
+        targetValue = color,
+        animationSpec = Motion.state(),
+        label = "pillColor"
+    )
     Surface(
         shape = ChipShape,
-        color = color.copy(alpha = 0.16f)
+        color = animatedColor.copy(alpha = 0.16f)
     ) {
         Text(
             text = text,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
-            color = color,
+            color = animatedColor,
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
@@ -164,13 +186,32 @@ fun ActionButton(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = Motion.press(),
+        label = "pressScale"
+    )
+    val animatedColor by animateColorAsState(
+        targetValue = color,
+        animationSpec = Motion.state(),
+        label = "actionColor"
+    )
+
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.heightIn(min = 48.dp),   // crece con la fuente grande
+        modifier = modifier
+            .heightIn(min = 48.dp)   // crece con la fuente grande
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
+        interactionSource = interactionSource,
         shape = ControlShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = color,
+            containerColor = animatedColor,
             disabledContainerColor = DarkSurfaceVariant
         )
     ) {
@@ -186,17 +227,29 @@ fun ActionButton(
 
 @Composable
 fun FormError(message: String?) {
-    if (message != null) {
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = message,
-            fontSize = 13.sp,
-            color = StatusDanger,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { liveRegion = LiveRegionMode.Polite }
-        )
+    AnimatedContent(
+        targetState = message,
+        modifier = Modifier.fillMaxWidth(),
+        transitionSpec = {
+            (fadeIn(Motion.enter()) togetherWith fadeOut(Motion.exit()))
+                .using(SizeTransform(clip = false) { _, _ -> snap() })
+        },
+        label = "formError"
+    ) { current ->
+        if (current != null) {
+            Column {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = current,
+                    fontSize = 13.sp,
+                    color = StatusDanger,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
+        }
     }
 }
 
@@ -235,42 +288,49 @@ fun CountBars(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         items.forEach { (label, count) ->
-            Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = label,
-                        fontSize = 13.sp,
-                        color = TextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        text = "$count",
-                        fontFamily = SmtpNumeric,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = color
-                    )
-                }
-                Spacer(modifier = Modifier.height(6.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(ChipShape)
-                        .background(DarkSurfaceVariant)
-                ) {
+            key(label) {
+                val fraction by animateFloatAsState(
+                    targetValue = count / max.toFloat(),
+                    animationSpec = Motion.state(),
+                    label = "barFraction"
+                )
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = label,
+                            fontSize = 13.sp,
+                            color = TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "$count",
+                            fontFamily = SmtpNumeric,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = color
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth(count / max.toFloat())
-                            .fillMaxHeight()
-                            .background(color)
-                    )
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(ChipShape)
+                            .background(DarkSurfaceVariant)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(fraction)
+                                .fillMaxHeight()
+                                .background(color)
+                        )
+                    }
                 }
             }
         }
@@ -323,6 +383,7 @@ fun KpiCard(
 }
 
 /** Chip de filtro seleccionable (selección única). */
+/** Chip de filtro seleccionable (selección única). */
 @Composable
 fun FilterPill(
     label: String,
@@ -331,14 +392,30 @@ fun FilterPill(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val container by animateColorAsState(
+        targetValue = if (selected) color.copy(alpha = 0.16f).compositeOver(DarkSurface) else DarkSurfaceVariant,
+        animationSpec = Motion.state(),
+        label = "pillContainer"
+    )
+    val border by animateColorAsState(
+        targetValue = if (selected) color else CyberBorder,
+        animationSpec = Motion.state(),
+        label = "pillBorder"
+    )
+    val content by animateColorAsState(
+        targetValue = if (selected) color else TextSecondary,
+        animationSpec = Motion.state(),
+        label = "pillContent"
+    )
+
     Surface(
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(ControlShape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         shape = ControlShape,
-        color = if (selected) color.copy(alpha = 0.16f).compositeOver(DarkSurface) else DarkSurfaceVariant,
-        border = BorderStroke(1.dp, if (selected) color else CyberBorder)
+        color = container,
+        border = BorderStroke(1.dp, border)
     ) {
         Box(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
@@ -348,7 +425,7 @@ fun FilterPill(
                 text = label,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (selected) color else TextSecondary,
+                color = content,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
